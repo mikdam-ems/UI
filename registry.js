@@ -208,5 +208,16 @@ window.EMS_REGISTRY = [
     path: "dashboards/06-volara-drone-ops/",
     accent: "#3CC8FF",
     summary: "Map-first drone delivery control over real Jordan: true elevation and border at country scale, 88,000 real Amman buildings and streets at city scale, and a live camera from the selected drone."
+    },
+  {
+    id: "brand-01",
+    kind: "branding",
+    type: "Brand Kit",
+    title: "Stride",
+    industry: "Sports & fitness",
+    tags: ["Bento brand board", "Live re-skin controls", "Logo upload", "PNG + token export"],
+    path: "branding/01-stride-running/",
+    accent: "#D3FF00",
+    summary: "Volt-lime running brand board you can re-skin live: upload a logo, swap palette, type, radius and photos, then export PNG, CSS/JSON tokens or a preset."
   }
 ];
