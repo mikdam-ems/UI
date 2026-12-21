@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stride Brand Kit</title>
+  <meta name="description" content="Stride — a high-contrast running and performance analytics brand board you can re-skin live: logo, palette, type, shape, copy and imagery, then export.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link id="font-display" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <link id="font-body" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../shared/base.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ================= BRAND BOARD (this is what gets exported) ================= -->
+  <main class="stage">
+    <div class="board" id="board" aria-label="Stride brand board">
+
+      <!-- shared art symbols -->
+      <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+        <defs>
+          
+          <linearGradient id="g-pace" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" style="stop-color:var(--sky)"/><stop offset="1" style="stop-color:var(--volt)"/>
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <!-- 1 · Brand card -->
+      <section class="tile t-brand" aria-label="Logo">
+        <span class="micro tl">Brand identity</span>
+        <span class="micro tr">v1.0 — 2026</span>
+        <div class="logo-slot" data-logo="main">
+          <span class="wordmark" data-text="logo.text">stride</span>
+          <img class="logo-img" alt="Uploaded logo" hidden>
+        </div>
+        <span class="micro bl">Run · Track · Progress</span>
+        <span class="micro br" data-bind-hex="ink">#233809</span>
+      </section>
+
+      <!-- 2 · Campaign banner (4 panels) -->
+      <section class="t-camp" aria-label="Campaign banner">
+        <!-- P1 shoe + GPS -->
+        <div class="panel p-shoe art" data-img="shoe">
+          <svg class="art-svg" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="300" height="400" style="fill:var(--bg)"/>
+            <rect width="300" height="400" opacity=".55" style="fill:var(--ink)"/>
+            <g stroke-linecap="round" opacity=".14" style="stroke:var(--paper)">
+              <line x1="-20" y1="150" x2="140" y2="150" stroke-width="6"/>
+              <line x1="-20" y1="182" x2="90" y2="182" stroke-width="3"/>
+              <line x1="-20" y1="236" x2="120" y2="236" stroke-width="10"/>
+              <line x1="-20" y1="262" x2="60" y2="262" stroke-width="3"/>
+            </g>
+            <g transform="translate(40 150) rotate(-14 120 60)">
+              <ellipse cx="124" cy="128" rx="110" ry="8" fill="#000" opacity=".35"/>
+              <path d="M18 86 C16 60 30 42 52 36 L72 30 Q82 18 98 20 L112 24 C132 40 152 52 180 58 C208 63 230 72 232 88 Z" style="fill:var(--paper)"/>
+              <path d="M98 20 L112 24 C126 35 138 44 152 50 L126 64 C114 54 104 42 98 20Z" style="fill:var(--sky)"/>
+              <path d="M24 74 C60 70 120 74 230 84" stroke-width="5" fill="none" stroke-linecap="round" style="stroke:var(--ink)"/>
+              <path d="M52 36 C56 52 52 66 40 76" stroke-width="4" fill="none" stroke-linecap="round" style="stroke:var(--ink)"/>
+              <g stroke-width="4" stroke-linecap="round" style="stroke:var(--ink)">
+                <line x1="118" y1="34" x2="128" y2="26"/><line x1="130" y1="42" x2="140" y2="34"/><line x1="142" y1="50" x2="152" y2="42"/>
+              </g>
+              <path d="M10 95 Q8 110 24 112 L214 112 Q238 110 236 92 Q234 84 222 84 L22 86 Q10 87 10 95Z" style="fill:var(--volt)"/>
+              <path d="M12 104 L234 100" stroke-width="3" opacity=".5" style="stroke:var(--ink)"/>
+            </g>
+          </svg>
+          <img class="art-photo" alt="" hidden>
+          <svg class="route-overlay" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <path class="route glow" d="M-10 330 C40 300 30 250 80 240 S150 270 170 220 S230 120 200 80 S250 20 310 40" pathLength="1"/>
+            <path class="route" d="M-10 360 C60 340 120 360 160 320 S260 300 310 250" pathLength="1"/>
+            <circle cx="200" cy="80" r="7" class="pin"/><circle cx="160" cy="320" r="5" class="pin"/>
+          </svg>
+          <span class="panel-tag">GPS · live route</span>
+        </div>
+
+        <!-- P2 tags -->
+        <div class="panel p-tags">
+          <span class="micro dark">What we track</span>
+          <div class="pills">
+            <span class="pill"><i class="dot volt"></i><span data-text="copy.tag1">Daily runs</span></span>
+            <span class="pill"><i class="dot sky"></i><span data-text="copy.tag2">Uphill stats</span></span>
+            <span class="pill solid"><i class="dot paper"></i><span data-text="copy.tag3">Weekly progress</span></span>
+          </div>
+          <div class="mini-logo" data-logo="mini"><span class="wordmark" data-text="logo.text">stride</span><img class="logo-img" alt="" hidden></div>
+        </div>
+
+        <!-- P3 portrait -->
+        <div class="panel p-portrait art" data-img="portrait">
+          <svg class="art-svg" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="300" height="400" style="fill:var(--sky)"/>
+            <circle cx="170" cy="190" r="150" opacity=".35" style="fill:var(--paper)"/>
+            <circle cx="170" cy="190" r="100" fill="none" stroke-width="2" opacity=".25" style="stroke:var(--ink)"/>
+            <g stroke-linecap="round" opacity=".35" style="stroke:var(--ink)">
+              <line x1="10" y1="120" x2="70" y2="120" stroke-width="6"/>
+              <line x1="0" y1="160" x2="50" y2="160" stroke-width="3"/>
+              <line x1="20" y1="250" x2="80" y2="250" stroke-width="6"/>
+            </g>
+            <g class="runner-fig" transform="translate(10 20)" style="color:var(--ink)"><circle cx="182" cy="78" r="30" fill="currentColor"/>
+            <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="168,128 146,226" stroke-width="40"/>
+              <polyline points="166,140 206,176 240,150" stroke-width="24"/>
+              <polyline points="160,140 122,170 92,206" stroke-width="24"/>
+              <polyline points="146,226 198,266 184,336 214,342" stroke-width="28"/>
+              <polyline points="146,226 112,292 58,300 46,284" stroke-width="28"/>
+            </g></g>
+          </svg>
+          <img class="art-photo" alt="" hidden>
+          <span class="panel-tag">Athlete · 04</span>
+        </div>
+
+        <!-- P4 volt campaign -->
+        <div class="panel p-purpose">
+          <h2 class="display" data-text="copy.headline">RUN WITH PURPOSE</h2>
+          <p data-text="copy.sub">Track your runs, elevation gain, and progress so every workout moves you forward.</p>
+          <span class="round-btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 18 18 6M9 6h9v9"/></svg></span>
+        </div>
+      </section>
+
+      <!-- 3 · Icon grid -->
+      <section class="tile t-icons" aria-label="Icon set">
+        <span class="micro dark">Iconography</span>
+        <ul class="icon-grid">
+          <li><span class="ico"><svg viewBox="0 0 24 24"><path d="M3 15.5c0-.9.6-1.7 1.5-1.9l3.2-.7 2.1-3.5a1 1 0 0 1 1.5-.3l1.3 1 1.7-1.2 1.4 1.7c2.5.4 4.9 1.5 5.8 3 .3.6.5 1.2.5 1.9v.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-.5Z"/><path d="M3 16.2h18M11 12.6l1 1M13.4 11.4l1 1"/></svg></span><span>Gear</span></li>
+          <li><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.5h5M12 2.5V6M18.5 6.5l1.5-1.5"/></svg></span><span>Timing</span></li>
+          <li><span class="ico"><svg viewBox="0 0 24 24"><path d="M10 2.5h4v2.7l1.6 2.2v12.1a2 2 0 0 1-2 2h-3.2a2 2 0 0 1-2-2V7.4L10 5.2V2.5Z"/><path d="M8.4 11h7.2M8.4 16h7.2"/></svg></span><span>Hydration</span></li>
+          <li><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.4A4.1 4.1 0 0 1 12 7.6a4.1 4.1 0 0 1 7.5 2.5c0 5.8-7.5 10.4-7.5 10.4Z"/><path d="M3 12.5h4.5l1.6-2.6 2.6 5 1.7-2.4H21"/></svg></span><span>Heart rate</span></li>
+        </ul>
+      </section>
+
+      <!-- 4 · Pace gradient -->
+      <section class="tile t-pace" aria-label="Pace message">
+        <h3 class="display huge" data-text="copy.paceTop">PACE</h3>
+        <p class="pace-line">
+          <span>You</span>
+          <button class="toggle" id="paceToggle" type="button" role="switch" aria-checked="true" aria-label="Toggle pace alert"><i></i></button>
+          <span data-text="copy.paceLine">don’t feel it, until it drops</span>
+        </p>
+        <h3 class="display huge bottom" data-text="copy.paceBottom">IN THE RUN</h3>
+      </section>
+
+      <!-- 5 · Palette swatch -->
+      <section class="tile t-swatch" aria-label="Colour palette">
+        <button type="button" class="band b-paper" data-copy="paper"><b>Ice White</b><span data-bind-hex="paper">#FFFFFF</span></button>
+        <button type="button" class="band b-sky" data-copy="sky"><b>Sky Cyan</b><span data-bind-hex="sky">#7FE3FF</span></button>
+        <button type="button" class="band b-volt" data-copy="volt"><b>Volt Lime</b><span data-bind-hex="volt">#D3FF00</span></button>
+        <button type="button" class="band b-ink" data-copy="ink"><b>Athletic Olive</b><span data-bind-hex="ink">#233809</span></button>
+      </section>
+
+      <!-- 6 · Mobile in armband -->
+      <section class="tile t-phone" aria-label="Mobile tracking screen">
+        <div class="strap" aria-hidden="true"><i class="buckle"></i></div>
+        <div class="phone">
+          <div class="screen">
+            <div class="status"><span>9:41</span><span class="mini-logo light" data-logo="status"><span class="wordmark" data-text="logo.text">stride</span><img class="logo-img" alt="" hidden></span><span>●●● 82%</span></div>
+            <div class="map">
+              <svg viewBox="0 0 300 330" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <rect width="300" height="330" class="m-land"/>
+                <path d="M-10 250 C60 230 90 280 160 262 S260 210 320 230 L320 290 C250 270 200 320 150 316 S40 290 -10 300Z" class="m-water"/>
+                <path d="M30 40 h70 v60 h-70z M200 120 h80 v70 h-80z" class="m-park"/>
+                <g class="m-road">
+                  <path d="M-10 70 H320 M-10 160 H320 M-10 205 H320 M60 -10 V340 M140 -10 V340 M230 -10 V340"/>
+                  <path d="M-10 0 L320 320" class="thin"/>
+                  <path d="M180 -10 L120 340" class="thin"/>
+                </g>
+                <path class="m-route-case" d="M74 292 C60 240 60 210 60 160 S100 70 140 70 S230 100 230 160 S190 205 150 205 S100 240 120 280"/>
+                <path class="m-route" d="M74 292 C60 240 60 210 60 160 S100 70 140 70 S230 100 230 160 S190 205 150 205 S100 240 120 280" pathLength="1"/>
+                <circle cx="74" cy="292" r="8" class="m-start"/>
+                <circle cx="120" cy="280" r="10" class="m-me"/><circle cx="120" cy="280" r="20" class="m-me-halo"/>
+              </svg>
+              <span class="map-chip">↑ 214 m elevation</span>
+            </div>
+            <div class="metrics">
+              <div class="m-time"><small>Time</small><b data-text="copy.time">01:42:20</b></div>
+              <div class="m-row">
+                <div><small>Avg pace</small><b><span data-text="copy.pace">3:20</span><em>/km</em></b></div>
+                <div><small>Distance</small><b><span data-text="copy.dist">18</span><em>km</em></b></div>
+                <span class="round-btn sm" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7 · Runner photo card -->
+      <section class="tile t-runner art" data-img="runner" aria-label="Runner with session metrics">
+        <svg class="art-svg" viewBox="0 0 600 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="g-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky)"/><stop offset=".75" style="stop-color:var(--paper)"/></linearGradient>
+          </defs>
+          <rect width="600" height="420" fill="url(#g-sky)"/>
+          <circle cx="430" cy="210" r="120" style="fill:var(--volt)"/>
+          <path d="M0 250 L600 250 L600 420 L0 420Z" style="fill:var(--ink)"/>
+          <g stroke-width="3" opacity=".55" style="stroke:var(--paper)">
+            <line x1="300" y1="250" x2="-120" y2="420"/><line x1="300" y1="250" x2="120" y2="420"/>
+            <line x1="300" y1="250" x2="360" y2="420"/><line x1="300" y1="250" x2="600" y2="420"/><line x1="300" y1="250" x2="840" y2="420"/>
+          </g>
+          <g class="runner-fig" transform="translate(250 10)" style="color:var(--bg)"><circle cx="182" cy="78" r="30" fill="currentColor"/>
+            <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="168,128 146,226" stroke-width="40"/>
+              <polyline points="166,140 206,176 240,150" stroke-width="24"/>
+              <polyline points="160,140 122,170 92,206" stroke-width="24"/>
+              <polyline points="146,226 198,266 184,336 214,342" stroke-width="28"/>
+              <polyline points="146,226 112,292 58,300 46,284" stroke-width="28"/>
+            </g></g>
+          <g stroke-linecap="round" opacity=".5" style="stroke:var(--bg)">
+            <line x1="180" y1="130" x2="250" y2="130" stroke-width="7"/><line x1="200" y1="160" x2="250" y2="160" stroke-width="4"/>
+          </g>
+        </svg>
+        <img class="art-photo" alt="" hidden>
+        <span class="panel-tag">Morning session</span>
+        <div class="glass">
+          <div class="chip"><small>Distance</small><b><span data-text="copy.cDist">11.43</span>km</b></div>
+          <div class="chip"><small>Running time</small><b data-text="copy.cTime">54:42</b></div>
+          <div class="chip"><small>Calories</small><b><span data-text="copy.cKcal">180</span>kcal</b></div>
+        </div>
+      </section>
+
+      <!-- 8 · Activity overview -->
+      <section class="tile t-activity art" data-img="mountain" aria-label="Activity overview">
+        <svg class="art-svg" viewBox="0 0 400 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect width="400" height="420" style="fill:var(--sky)"/>
+          <circle cx="300" cy="80" r="40" opacity=".7" style="fill:var(--paper)"/>
+          <path d="M0 230 L70 150 L120 200 L190 110 L260 190 L320 140 L400 210 V420 H0Z" opacity=".55" style="fill:var(--paper)"/>
+          <path d="M0 280 L90 190 L150 250 L240 160 L330 250 L400 220 V420 H0Z" opacity=".55" style="fill:var(--ink)"/>
+          <path d="M240 160 L262 182 L250 180 L240 192 L228 178 L220 180Z" style="fill:var(--paper)"/>
+          <path d="M0 330 L110 260 L200 320 L300 270 L400 320 V420 H0Z" style="fill:var(--ink)"/>
+        </svg>
+        <img class="art-photo" alt="" hidden>
+        <div class="act-card">
+          <h3 class="display" data-text="copy.actTitle">ACTIVITY OVERVIEW</h3>
+          <div class="steps">
+            <div class="steps-head"><b>Daily steps</b><span data-text="copy.date">Today, March 18</span></div>
+            <div class="gauge">
+              <svg viewBox="0 0 200 120" aria-hidden="true">
+                <path d="M20 110 A80 80 0 0 1 180 110" class="g-track" pathLength="100"/>
+                <path d="M20 110 A80 80 0 0 1 180 110" class="g-fill" id="gaugeFill" pathLength="100" style="stroke-dasharray: 26 100"/>
+              </svg>
+              <div class="g-read"><b id="stepsVal">2628</b><span>/<span id="goalVal">10k</span> steps</span></div>
+            </div>
+            <div class="steps-foot"><span class="badge">▲ <span data-text="copy.badge">48%</span></span><span>vs yesterday</span></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ================= CONTROL PANEL ================= -->
+  <aside class="panel-ui" id="panelUI" aria-label="Brand controls" data-no-export>
+    <header class="pui-head">
+      <div>
+        <b>Brand controls</b>
+        <span>Re-skin the board live</span>
+      </div>
+      <button class="pui-close" id="closePanel" type="button" aria-label="Close controls">✕</button>
+    </header>
+
+    <div class="pui-body">
+      <details open>
+        <summary>Logo</summary>
+        <label class="fld"><span>Wordmark</span><input type="text" data-model="logo.text" maxlength="18"></label>
+        <div class="fld-row">
+          <label class="btn file"><input type="file" accept="image/svg+xml,image/png,image/jpeg,image/webp" id="logoFile">Upload logo</label>
+          <button class="btn ghost" type="button" id="logoClear">Use wordmark</button>
+        </div>
+        <label class="fld"><span>Logo size <output data-out="logo.scale"></output></span><input type="range" min="0.5" max="1.6" step="0.05" data-model="logo.scale" data-num></label>
+        <label class="fld"><span>Brand card background</span>
+          <select data-model="logo.bg">
+            <option value="paper">Ice White</option><option value="volt">Volt Lime</option><option value="sky">Sky Cyan</option><option value="ink">Athletic Olive</option><option value="bg">Backdrop</option>
+          </select>
+        </label>
+      </details>
+
+      <details open>
+        <summary>Palette</summary>
+        <div class="presets" id="presets"></div>
+        <div class="colors" id="colors"></div>
+        <div class="contrast" id="contrast"></div>
+      </details>
+
+      <details>
+        <summary>Typography</summary>
+        <label class="fld"><span>Display face</span><select data-model="type.display" id="selDisplay"></select></label>
+        <label class="fld"><span>Body face</span><select data-model="type.body" id="selBody"></select></label>
+        <label class="fld"><span>Display weight <output data-out="type.weight"></output></span><input type="range" min="600" max="900" step="100" data-model="type.weight" data-num></label>
+        <label class="fld"><span>Tracking <output data-out="type.tracking"></output></span><input type="range" min="-0.08" max="0.04" step="0.005" data-model="type.tracking" data-num></label>
+      </details>
+
+      <details>
+        <summary>Shape &amp; spacing</summary>
+        <label class="fld"><span>Corner radius <output data-out="shape.radius"></output></span><input type="range" min="0" max="44" step="1" data-model="shape.radius" data-num></label>
+        <label class="fld"><span>Grid gap <output data-out="shape.gap"></output></span><input type="range" min="4" max="28" step="1" data-model="shape.gap" data-num></label>
+        <label class="chk"><input type="checkbox" data-model="shape.route" data-bool> Neon route over shoe panel</label>
+      </details>
+
+      <details>
+        <summary>Copy &amp; metrics</summary>
+        <label class="chk"><input type="checkbox" id="inlineEdit"> Edit text directly on the board</label>
+        <label class="fld"><span>Campaign headline</span><input type="text" data-model="copy.headline"></label>
+        <label class="fld"><span>Campaign subtext</span><textarea rows="3" data-model="copy.sub"></textarea></label>
+        <div class="grid3">
+          <label class="fld"><span>Tag 1</span><input type="text" data-model="copy.tag1"></label>
+          <label class="fld"><span>Tag 2</span><input type="text" data-model="copy.tag2"></label>
+          <label class="fld"><span>Tag 3</span><input type="text" data-model="copy.tag3"></label>
+        </div>
+        <div class="grid2">
+          <label class="fld"><span>Pace headline</span><input type="text" data-model="copy.paceTop"></label>
+          <label class="fld"><span>Pace closer</span><input type="text" data-model="copy.paceBottom"></label>
+        </div>
+        <div class="grid3">
+          <label class="fld"><span>Time</span><input type="text" data-model="copy.time"></label>
+          <label class="fld"><span>Avg pace</span><input type="text" data-model="copy.pace"></label>
+          <label class="fld"><span>Distance km</span><input type="text" data-model="copy.dist"></label>
+        </div>
+        <div class="grid3">
+          <label class="fld"><span>Chip km</span><input type="text" data-model="copy.cDist"></label>
+          <label class="fld"><span>Chip time</span><input type="text" data-model="copy.cTime"></label>
+          <label class="fld"><span>Chip kcal</span><input type="text" data-model="copy.cKcal"></label>
+        </div>
+        <div class="grid3">
+          <label class="fld"><span>Steps</span><input type="number" min="0" data-model="copy.steps" data-num></label>
+          <label class="fld"><span>Goal</span><input type="number" min="1" data-model="copy.goal" data-num></label>
+          <label class="fld"><span>Badge</span><input type="text" data-model="copy.badge"></label>
+        </div>
+        <label class="fld"><span>Date</span><input type="text" data-model="copy.date"></label>
+      </details>
+
+      <details>
+        <summary>Imagery</summary>
+        <p class="hint">Code-drawn art by default. Drop in your own photos — they stay in this browser.</p>
+        <div class="img-slots" id="imgSlots"></div>
+      </details>
+
+      <details open>
+        <summary>Export</summary>
+        <div class="fld-row">
+          <button class="btn primary" type="button" data-export="png2">PNG @2x</button>
+          <button class="btn" type="button" data-export="png1">PNG @1x</button>
+        </div>
+        <div class="fld-row">
+          <button class="btn" type="button" data-export="css">tokens.css</button>
+          <button class="btn" type="button" data-export="json">tokens.json</button>
+        </div>
+        <div class="fld-row">
+          <button class="btn" type="button" data-export="preset">Save preset</button>
+          <label class="btn file"><input type="file" accept="application/json,.json" id="presetFile">Load preset</label>
+        </div>
+        <button class="btn ghost wide" type="button" id="resetAll">Reset to Stride defaults</button>
+      </details>
+    </div>
+  </aside>
+
+  <button class="pui-open" id="openPanel" type="button" aria-controls="panelUI" aria-expanded="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+    Customize
+  </button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<a class="ems-back" href="../../">← EMS Showcase</a>
+
+<script src="main.js"></script>
+</body>
+</html>
