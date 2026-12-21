@@ -16,6 +16,7 @@ for fictional brands across industries. Not production code; visual impact first
 - `landing/NN-slug/index.html` — full multi-section landing pages (registry `kind: "landing"`, `type: "Landing page"`).
 - `experiments/NN-slug/index.html` — interactive / 3D experiments and the models they use (registry `kind: "experiment"`).
 - `mobile/NN-slug/index.html` — mobile app screens shown as live phones on a stage (registry `kind: "mobile"`, `type: "Mobile"`).
+- `branding/NN-slug/index.html` — interactive brand kits / brand boards with live controls + export (registry `kind: "branding"`, `type: "Brand Kit"`).
 
 ## Rules for each piece
 - Self-contained: its own `index.html` (+ optional local `style.css`, `main.js`, assets). Opens directly in a browser, no build step.
