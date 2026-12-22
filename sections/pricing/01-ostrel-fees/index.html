@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ostrel · Fees</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../shared/base.css">
+  <style>
+    /* Two inks carry the meaning everywhere: green is what the client keeps, red is what fees take. */
+    :root {
+      --field: #C9DCD0;
+      --paper: #F0F6EE;
+      --ink: #0E3A33;
+      --ink-2: #3C5F57;
+      --hair: rgba(14, 58, 51, .22);
+      --fee: #B8233F;
+      --display: "Bodoni Moda", "Bodoni 72", Didot, serif;
+      --body: "Instrument Sans", system-ui, sans-serif;
+      --ease: cubic-bezier(.2, .8, .2, 1);
+      color-scheme: light;
+    }
+    body { background: var(--field); color: var(--ink); font-family: var(--body); }
+    :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+
+    .fees {
+      position: relative; overflow: hidden; min-height: 100svh;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: clamp(24px, 3.2vh, 64px) clamp(16px, 4.4vw, 88px) 72px;
+    }
+    .inner { width: 100%; max-width: 1560px; margin: 0 auto; }
+
+    .head { display: grid; grid-template-columns: minmax(0, 1fr) 380px; column-gap: 64px; align-items: end; }
+    .brand { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; letter-spacing: -.01em; margin-bottom: clamp(14px, 2.4vh, 40px); }
+    .brand svg { width: 26px; height: 26px; }
+    h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(42px, 4.75vw, 88px); line-height: 1; letter-spacing: -.03em; text-wrap: balance; font-variation-settings: "opsz" 44; }
+    .head p { margin: 0 0 6px; font-size: 16px; line-height: 1.5; color: var(--ink-2); }
+
+    .body { display: grid; grid-template-columns: minmax(0, 1fr) 380px; column-gap: 64px; margin-top: clamp(22px, 3.8vh, 52px); align-items: stretch; }
+
+    /* ---------- Ruler: the same split as the note, in numbers ---------- */
+    .ruler { position: relative; height: 38px; font-size: 14px; font-variant-numeric: tabular-nums; }
+    .ruler b { font-weight: 600; }
+    .r-keep { position: absolute; left: 0; top: 0; }
+    .r-fee { position: absolute; right: 0; top: 0; color: var(--fee); }
+    .bar { position: absolute; left: 0; right: 0; bottom: 8px; height: 3px; background: var(--fee); }
+    .bar i { position: absolute; inset: 0 auto 0 0; width: calc(var(--keep, .86) * 100%); background: var(--ink); border-right: 3px solid var(--field); }
+    .rival { position: absolute; bottom: 3px; left: calc(var(--rival, .668) * 100%); width: 1px; height: 13px; background: var(--ink); }
+    .rival span { position: absolute; right: 0; bottom: 17px; white-space: nowrap; color: var(--ink-2); }
+
+    /* ---------- The note ---------- */
+    .note { position: relative; height: clamp(300px, 40vh, 470px); border-radius: 4px; background: var(--paper); }
+    .js .note { background: none; }
+    html:not(.js) :is(.loupe, .tear) { display: none; }
+    .note canvas { position: absolute; left: -84px; top: -84px; max-width: none; pointer-events: none; }
+    .face { position: absolute; left: clamp(20px, 3.4%, 44px); top: clamp(44px, 15%, 72px); pointer-events: none; }
+    .face p { margin: 0; font-size: 15px; font-weight: 500; }
+    .face .cur { display: block; margin-top: clamp(10px, 2.2vh, 26px); font-size: 15px; font-weight: 600; }
+    .sum { display: block; font-family: var(--display); font-weight: 500; line-height: 1; letter-spacing: -.035em; white-space: nowrap; font-size: var(--fs, 80px); margin-left: -.03em; font-variation-settings: "opsz" 30; }
+    .face .from { margin-top: clamp(8px, 1.6vh, 18px); color: var(--ink-2); }
+    .stub { position: absolute; top: 0; bottom: 0; right: 0; width: max(44px, calc((1 - var(--keep, .86)) * 100%)); padding: 0; border: 0; background: none; border-radius: 4px; }
+
+    /* Small print: genuinely microscopic on the note, read through the loupe */
+    .micro { position: absolute; left: clamp(20px, 3.4%, 44px); bottom: 38px; width: calc(var(--kw, 720px) - 2 * clamp(20px, 3.4%, 44px)); height: 6px; overflow: hidden; touch-action: pan-y; }
+    .micro span, .lens span { position: absolute; left: 0; top: 0; white-space: nowrap; font: 600 18px/24px var(--body); transform-origin: 0 0; }
+    .micro span { transform: scale(.2); }
+    .loupe { position: absolute; left: 0; bottom: -23px; width: 128px; height: 128px; margin-left: -64px; border-radius: 50%; cursor: grab; touch-action: pan-y; will-change: transform; }
+    .loupe:active { cursor: grabbing; }
+    .loupe::after { content: ""; position: absolute; left: 104px; top: 104px; width: 40px; height: 11px; border-radius: 3px 6px 6px 3px; background: var(--ink); transform: rotate(45deg); transform-origin: 0 50%; }
+    .lens { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: #FBFEFA; border: 5px solid var(--ink); box-shadow: 0 10px 22px -8px rgba(14, 58, 51, .55), inset 0 0 0 1px rgba(255,255,255,.9), inset 0 6px 14px rgba(14, 58, 51, .2); }
+    .lens span { top: 47px; }
+
+    /* ---------- Controls ---------- */
+    .controls { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 16px 36px; align-items: start; margin-top: clamp(26px, 4.2vh, 44px); }
+    .lab { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--ink-2); margin-bottom: 8px; }
+    .lab output { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+    input[type="range"] { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 28px; margin: 0; background: none; cursor: pointer; }
+    input[type="range"]::-webkit-slider-runnable-track { height: 3px; background: var(--ink); }
+    input[type="range"]::-moz-range-track { height: 3px; background: var(--ink); }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -10.5px; border-radius: 50%; background: var(--paper); border: 3px solid var(--ink); }
+    input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--paper); border: 3px solid var(--ink); }
+    .ticks { position: relative; height: 18px; margin: 0 12px; font-size: 13px; color: var(--ink-2); }
+    .ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+    .ticks span:first-child { transform: translateX(-12px); }
+    .ticks span:last-child { transform: translateX(calc(-100% + 12px)); }
+    fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+    legend { padding: 0; font-size: 14px; color: var(--ink-2); margin-bottom: 8px; }
+    .years { display: flex; border: 1px solid var(--ink); border-radius: 6px; overflow: hidden; }
+    .years label { position: relative; }
+    .years input, .plan input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+    .years span { display: grid; place-items: center; width: 46px; height: 42px; font-size: 15px; font-weight: 600; transition: background .2s, color .2s; }
+    .years label + label span { border-left: 1px solid var(--hair); }
+    .years label:hover span { background: rgba(14, 58, 51, .1); }
+    .years input:checked + span { background: var(--ink); color: var(--paper); }
+    .years input:focus-visible + span { box-shadow: inset 0 0 0 3px #fff; }
+    .tear { margin-top: 27px; height: 44px; padding: 0 18px; min-width: 146px; border: 1px solid var(--fee); border-radius: 6px; background: none; color: var(--fee); font-size: 15px; font-weight: 600; transition: background .2s, color .2s; }
+    .tear:hover { background: var(--fee); color: #fff; }
+
+    /* ---------- Plans ---------- */
+    .plans { display: flex; flex-direction: column; height: 100%; }
+    .plans legend { float: left; width: 100%; margin: 0; padding-bottom: 10px; }
+    .plan { position: relative; clear: both; border-top: 1px solid var(--hair); padding: 16px 0 16px; transition: padding .35s var(--ease); }
+    .plan .row { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 12px; }
+    .plan .name { font-size: 19px; font-weight: 600; letter-spacing: -.01em; display: flex; align-items: center; gap: 12px; }
+    .plan .name::before { content: ""; flex: none; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--ink); transition: border-width .2s var(--ease); }
+    .plan:has(input:checked) .name::before { border-width: 5px; }
+    .plan:hover .name::before { background: rgba(14, 58, 51, .18); }
+    .plan:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 4px; }
+    .rate { font-family: var(--display); font-weight: 500; font-size: 32px; line-height: 1; letter-spacing: -.02em; font-variation-settings: "opsz" 20; }
+    .plan .what { margin: 3px 0 0 28px; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+    .more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s var(--ease); }
+    .more > div { overflow: hidden; visibility: hidden; transition: visibility .45s; }
+    .plan:has(input:checked) .more { grid-template-rows: 1fr; }
+    .plan:has(input:checked) .more > div { visibility: visible; }
+    .more ul { list-style: none; margin: 0 0 0 28px; padding: 10px 0 0; font-size: 15px; line-height: 1.4; }
+    .more li { padding: 3px 0; }
+    .drop { margin: 8px 0 0 28px; font-size: 14px; font-weight: 600; }
+    .cta { margin-top: auto; padding-top: 10px; }
+    .cta a { display: flex; align-items: center; justify-content: space-between; height: 54px; padding: 0 20px; border-radius: 6px; background: var(--ink); color: var(--paper); text-decoration: none; font-weight: 600; font-size: 16px; transition: background .2s; }
+    .cta a:hover { background: #185348; }
+    .cta svg { width: 18px; height: 18px; transition: transform .3s var(--ease); }
+    .cta a:hover svg { transform: translateX(4px); }
+    .cost { margin: 0 0 12px; font-size: 15px; font-variant-numeric: tabular-nums; }
+
+    .legal { margin: clamp(14px, 2.2vh, 32px) 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+    @media (max-width: 1180px) {
+      .head, .body { grid-template-columns: minmax(0, 1fr); row-gap: 18px; }
+      .body { row-gap: 40px; }
+      .head p { max-width: 56ch; }
+      .cta { margin-top: 20px; }
+    }
+    @media (max-width: 860px) { .rival { display: none; } }
+    @media (max-width: 640px) {
+      .note { height: 290px; }
+      .face { top: 40px; }
+      .face .cur { margin-top: 6px; }
+      .controls { grid-template-columns: 1fr auto; gap: 22px 12px; margin-top: 38px; }
+      .controls .amount { grid-column: 1 / -1; }
+      .years { width: max-content; }
+      .years span { width: 44px; }
+      .tear { min-width: 0; padding: 0 12px; }
+    }
+  </style>
+</head>
+<body>
+  <section class="fees" aria-labelledby="title">
+    <div class="inner">
+      <header class="head">
+        <div class="brand">
+          <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><ellipse cx="13" cy="13" rx="11.5" ry="5"/><ellipse cx="13" cy="13" rx="11.5" ry="5" transform="rotate(60 13 13)"/><ellipse cx="13" cy="13" rx="11.5" ry="5" transform="rotate(120 13 13)"/></svg>
+          Ostrel
+        </div>
+        <h2 id="title">See the slice before you sign.</h2>
+        <p>Every fee takes a piece of what your money becomes. This note is drawn to scale, and it tears exactly where ours does.</p>
+      </header>
+
+      <div class="body">
+        <div class="stage" id="stage">
+          <div class="ruler">
+            <div class="r-keep">You keep <b id="pKeep">86.0%</b></div>
+            <div class="r-fee">Fees <b id="pFee">14.0%</b></div>
+            <div class="bar"><i></i></div>
+            <div class="rival"><span>a 2% fee cuts here</span></div>
+          </div>
+
+          <div class="note" id="note">
+            <canvas id="cv" aria-hidden="true"></canvas>
+            <div class="face">
+              <p id="after">Yours after 20 years</p>
+              <span class="cur">SAR</span>
+              <span class="sum" id="sum">11,035,000</span>
+              <p class="from" id="from">from SAR 4,000,000 today</p>
+            </div>
+            <button class="stub" id="stub" type="button" tabindex="-1" aria-hidden="true"></button>
+            <div class="micro" id="micro" aria-hidden="true"><span></span></div>
+            <div class="loupe" id="loupe" role="slider" tabindex="0" aria-label="Loupe over the small print" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="lens" aria-hidden="true"><span></span></div></div>
+          </div>
+          <p class="sr" id="terms">The small print: No entry fee. No exit fee. No performance fee. No custody mark-up. No commission from fund houses. Leave any day.</p>
+
+          <div class="controls">
+            <div class="amount">
+              <div class="lab"><label for="amt">Amount invested</label><output for="amt" id="amtOut">SAR 4,000,000</output></div>
+              <input type="range" id="amt" min="0" max="1000" step="1" value="301">
+              <div class="ticks" aria-hidden="true"><span style="left:0">1M</span><span style="left:34.9%">5M, rate drops</span><span style="left:69.9%">25M, again</span><span style="left:100%">100M</span></div>
+            </div>
+            <fieldset id="years">
+              <legend>Years</legend>
+              <div class="years">
+                <label><input type="radio" name="y" value="5" aria-label="5 years"><span>5</span></label>
+                <label><input type="radio" name="y" value="10" aria-label="10 years"><span>10</span></label>
+                <label><input type="radio" name="y" value="20" aria-label="20 years" checked><span>20</span></label>
+                <label><input type="radio" name="y" value="30" aria-label="30 years"><span>30</span></label>
+              </div>
+            </fieldset>
+            <button class="tear" id="tear" type="button">Tear off the fee</button>
+          </div>
+        </div>
+
+        <fieldset class="plans" id="plans">
+          <legend>Yearly fee, on the whole balance</legend>
+          <div class="plan">
+            <input type="radio" name="plan" value="0" aria-label="Steward">
+            <div class="row"><span class="name">Steward</span><span class="rate">0.45%</span></div>
+            <p class="what">Index portfolios, rebalanced by rule.</p>
+            <div class="more"><div><ul><li>Five risk levels, conventional or Shariah</li><li>Rebalanced every quarter</li><li>Statements in English and Arabic</li></ul><p class="drop"></p></div></div>
+          </div>
+          <div class="plan">
+            <input type="radio" name="plan" value="1" aria-label="Counsel" checked>
+            <div class="row"><span class="name">Counsel</span><span class="rate">0.75%</span></div>
+            <p class="what">A named adviser and a written plan.</p>
+            <div class="more"><div><ul><li>Everything in Steward</li><li>One adviser, reachable by phone</li><li>Private funds and sukuk access</li></ul><p class="drop">Drops to 0.65% from SAR 5M</p></div></div>
+          </div>
+          <div class="plan">
+            <input type="radio" name="plan" value="2" aria-label="Household">
+            <div class="row"><span class="name">Household</span><span class="rate">1.10%</span></div>
+            <p class="what">A family office without hiring one.</p>
+            <div class="more"><div><ul><li>Everything in Counsel</li><li>Succession, zakat and trust planning</li><li>One report across every bank you use</li></ul><p class="drop"></p></div></div>
+          </div>
+          <div class="cta">
+            <p class="cost" id="cost">First year: SAR 30,000, or SAR 2,500 a month</p>
+            <a href="#title" id="cta"><span>Open with Counsel</span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></a>
+          </div>
+        </fieldset>
+      </div>
+
+      <p class="legal">Illustration, not a forecast. Assumes 6% growth a year before fees, with the fee taken once a year. The fee slice includes the growth those fees would have earned. Ostrel is a fictional brand.</p>
+      <p class="sr" id="live" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <a class="ems-back" href="../../../">← EMS Showcase</a>
+
+  <script>
+    document.documentElement.classList.add('js');
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const $ = id => document.getElementById(id);
+    const GROWTH = 1.06, RIVAL = .02, PAD = 84, TAU = Math.PI * 2;
+    const PLANS = [
+      { name: 'Steward',   rates: [.0045, .0038, .0030], lobes: 0 },
+      { name: 'Counsel',   rates: [.0075, .0065, .0055], lobes: 1 },
+      { name: 'Household', rates: [.0110, .0095, .0080], lobes: 2 }
+    ];
+    const LOBES = [8, 12, 20];
+    const TIERS = [5e6, 25e6];
+
+    /* ---------- State: `goal` is what the controls say, `now` eases towards it ---------- */
+    const goal = { amt: 4e6, years: 20, plan: 1 };
+    const now = { la: Math.log(4e6), rate: .0075, years: 20, tear: 0, w: [0, 1, 0], draw: reduceMotion ? 1 : 0 };
+    let torn = false, hover = false, phase = 0;
+
+    const tier = a => a >= TIERS[1] ? 2 : a >= TIERS[0] ? 1 : 0;
+    const rateOf = (p, a) => PLANS[p].rates[tier(a)];
+    const keepShare = (rate, years) => Math.pow(1 - rate, years);
+    const fmt = n => Math.round(n).toLocaleString('en-US');
+    const pct = r => (r * 100).toFixed(2) + '%';
+    const nice = n => { const s = n >= 1e8 ? 1e5 : 1e3; return Math.round(n / s) * s; };
+
+    /* ---------- Engraving ---------- */
+    const micro = $('micro'), note = $('note'), stage = $('stage'), cv = $('cv'), g = cv.getContext('2d');
+    // Rosette sits on the cut; on narrow notes it drops below the figures
+    const seat = () => W < 520 ? { cx: W * .8, cy: H * .66, R: W * .235 } : { cx: W * .8, cy: H / 2, R: Math.min(H / 2 - 32, W * .3) };
+    const mk = () => { const c = document.createElement('canvas'); return [c, c.getContext('2d')]; };
+    const [field, fg] = mk(), [ink, ig] = mk(), [tint, tg] = mk();
+    let W = 0, H = 0, D = 1;
+
+    function size() {
+      const r = note.getBoundingClientRect();
+      W = r.width; H = r.height; D = Math.min(devicePixelRatio || 1, 2);
+      cv.width = (W + PAD * 2) * D; cv.height = (H + PAD * 2) * D;
+      cv.style.width = W + PAD * 2 + 'px'; cv.style.height = H + PAD * 2 + 'px';
+      for (const c of [field, ink, tint]) { c.width = W * D; c.height = H * D; }
+      drawField();
+    }
+
+    // Static ground: a warped line field plus braided borders
+    function drawField() {
+      fg.setTransform(D, 0, 0, D, 0, 0); fg.clearRect(0, 0, W, H);
+      const { cx, cy } = seat(), R = H * .6;
+      fg.lineWidth = .6; fg.globalAlpha = .3;
+      fg.beginPath();
+      for (let y0 = 34; y0 < H - 30; y0 += 5) {
+        for (let x = 14; x <= W - 14; x += 5) {
+          const d = Math.hypot(x - cx, y0 - cy) / R;
+          const y = y0 + Math.sin(x * .021 + y0 * .035) * 5 + Math.sin(d * 9) * 5 * Math.exp(-d * .7);
+          x === 14 ? fg.moveTo(x, y) : fg.lineTo(x, y);
+        }
+      }
+      fg.stroke();
+      fg.globalAlpha = .85; fg.lineWidth = .7;
+      for (const y0 of [20, H - 20]) {
+        fg.clearRect(0, y0 - 12, W, 24);
+        fg.beginPath();
+        for (let k = 0; k < 8; k++) for (let x = 12; x <= W - 12; x += 2) {
+          const y = y0 + Math.sin(x * .105 + k * TAU / 8) * 7 * (.55 + .45 * Math.sin(x * .026 + k * .2));
+          x === 12 ? fg.moveTo(x, y) : fg.lineTo(x, y);
+        }
+        fg.stroke();
+      }
+    }
+
+    // Rosette: two counter-twisted families of closed curves. Lobe counts are blended by weight, so it stays closed while morphing.
+    function rosette(c, cx, cy, R, amp, reveal) {
+      const N = 30, S = 420, [a, b, d] = now.w;
+      c.lineWidth = .75; c.globalAlpha = .9;
+      for (const dir of [1, -1]) {
+        c.beginPath();
+        for (let k = 0; k < N; k++) {
+          const t = k / (N - 1), s = .2 + .8 * t, tw = dir * (t * .55 + phase);
+          const end = S * Math.min(1, Math.max(0, reveal * 1.7 - t * .7));
+          for (let i = 0; i <= end; i++) {
+            const th = i / S * TAU + t * 2;
+            const m = a * Math.cos(LOBES[0] * (th + tw)) + b * Math.cos(LOBES[1] * (th + tw)) + d * Math.cos(LOBES[2] * (th + tw));
+            const r = R * s * (1 - amp + amp * m + .05 * Math.cos(LOBES[1] * 2 * th));
+            const x = cx + Math.cos(th) * r, y = cy + Math.sin(th) * r;
+            i ? c.lineTo(x, y) : c.moveTo(x, y);
+          }
+        }
+        c.stroke();
+      }
+    }
+
+    function engrave() {
+      ig.setTransform(1, 0, 0, 1, 0, 0); ig.clearRect(0, 0, ink.width, ink.height);
+      const { cx, cy, R } = seat();
+      ig.globalAlpha = Math.min(1, now.draw * 2); ig.drawImage(field, 0, 0);
+      ig.setTransform(D, 0, 0, D, 0, 0);
+      // knock the ground back behind the rosette and behind the figures
+      ig.globalCompositeOperation = 'destination-out';
+      let q = ig.createRadialGradient(cx, cy, R * .6, cx, cy, R * 1.08);
+      q.addColorStop(0, '#000'); q.addColorStop(.85, '#000'); q.addColorStop(1, 'transparent');
+      ig.globalAlpha = 1; ig.fillStyle = q; ig.fillRect(cx - R * 1.1, 34, R * 2.2, H - 68);
+      q = ig.createLinearGradient(0, 0, W * .66, 0);
+      q.addColorStop(0, 'rgba(0,0,0,.72)'); q.addColorStop(.7, 'rgba(0,0,0,.6)'); q.addColorStop(1, 'transparent');
+      ig.fillStyle = q; ig.fillRect(0, 34, W, H - 68);
+      ig.globalCompositeOperation = 'source-over';
+      const size01 = (now.la - Math.log(1e6)) / Math.log(100);
+      rosette(ig, cx, cy, R, .1 + size01 * .13, now.draw);
+    }
+
+    function inked(stops) {
+      tg.setTransform(1, 0, 0, 1, 0, 0);
+      tg.globalCompositeOperation = 'copy'; tg.drawImage(ink, 0, 0);
+      tg.globalCompositeOperation = 'source-in';
+      const q = tg.createLinearGradient(0, 0, tint.width, tint.height * .5);
+      stops.forEach((s, i) => q.addColorStop(i / (stops.length - 1), s));
+      tg.fillStyle = q; tg.fillRect(0, 0, tint.width, tint.height);
+      return tint;
+    }
+
+    // One half of the note, with half-holes along the cut
+    function half(cut, left) {
+      const p = new Path2D(), n = Math.round(H / 11), st = H / n, r = 3;
+      p.moveTo(cut, 0);
+      for (let i = 0; i < n; i++) {
+        const y = st * (i + .5);
+        p.lineTo(cut, y - r); p.arc(cut, y, r, -Math.PI / 2, Math.PI / 2, left);
+      }
+      p.lineTo(cut, H);
+      const far = left ? 0 : W, c = 4;
+      p.arcTo(far, H, far, 0, Math.min(c, Math.abs(far - cut)));
+      p.arcTo(far, 0, cut, 0, Math.min(c, Math.abs(far - cut)));
+      p.closePath();
+      return p;
+    }
+
+    function sheet(path, img) {
+      g.save(); g.shadowColor = 'rgba(14,58,51,.32)'; g.shadowBlur = 22 * D; g.shadowOffsetY = 10 * D;
+      g.fillStyle = '#F0F6EE'; g.fill(path); g.restore();
+      g.save(); g.clip(path); g.drawImage(img, 0, 0, W, H); g.restore();
+    }
+
+    function paint() {
+      const share = keepShare(now.rate, now.years), cut = W * share, sw = W - cut;
+      engrave();
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+      g.setTransform(D, 0, 0, D, PAD * D, PAD * D);
+      sheet(half(cut, true), inked(['#2C6E49', '#0B4A48', '#0E3A33', '#17705F']));
+
+      const t = now.tear, reach = Math.min(1, W / 700);
+      g.save();
+      g.translate(cut + sw / 2 + t * 32 * reach, H / 2 + t * 16);
+      g.rotate(t * .075 * Math.min(1, 160 / Math.max(sw, 1)));
+      g.translate(-(cut + sw / 2), -H / 2);
+      sheet(half(cut, false), inked(['#D9542B', '#D9542B', '#C93A35', '#A31545']));
+      if (sw > 52) {
+        const mm = now.tot - now.kept, txt = 'SAR ' + fmt(nice(mm)), fs = sw > 100 ? 24 : 18;
+        g.translate(cut + sw / 2, H / 2); g.rotate(-Math.PI / 2);
+        g.font = `500 ${fs}px "Bodoni Moda", Didot, serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+        const tw = g.measureText(txt).width;
+        g.fillStyle = '#F0F6EE'; g.fillRect(-tw / 2 - 12, -fs * .75, tw + 24, fs * 1.5);
+        g.fillStyle = '#B8233F'; g.fillText(txt, 0, 1);
+      }
+      g.restore();
+    }
+
+    /* ---------- Text that follows the eased state ---------- */
+    let lastCut = 0;
+    function figures() {
+      const a = Math.exp(now.la), share = keepShare(now.rate, now.years);
+      now.tot = a * Math.pow(GROWTH, now.years); now.kept = now.tot * share;
+      $('sum').textContent = fmt(nice(now.kept));
+      const chars = fmt(nice(now.kept)).length, left = micro.offsetLeft;
+      const room = W < 520 ? W * share - left * 2 : W * .585 - left;
+      stage.style.setProperty('--fs', Math.min(room / (chars * .52), W < 520 ? 44 : H * .31).toFixed(1) + 'px');
+      const k = Math.round(share * 1000) / 10;
+      $('pKeep').textContent = k.toFixed(1) + '%'; $('pFee').textContent = (100 - k).toFixed(1) + '%';
+      stage.style.setProperty('--keep', share.toFixed(5));
+      stage.style.setProperty('--rival', keepShare(RIVAL, now.years).toFixed(5));
+      stage.style.setProperty('--kw', (W * share).toFixed(1) + 'px');
+      if (Math.abs(lastCut - W * share) > .4) { lastCut = W * share; placeLoupe(); }
+    }
+
+    let sayT;
+    function labels(say) {
+      const { amt, years, plan } = goal, r = rateOf(plan, amt), i = tier(amt);
+      $('amtOut').textContent = 'SAR ' + fmt(amt);
+      $('amt').setAttribute('aria-valuetext', 'SAR ' + fmt(amt));
+      $('after').textContent = `Yours after ${years} years`;
+      $('from').textContent = `from SAR ${fmt(amt)}` + (W < 520 ? '' : ' today');
+      $('cost').textContent = `First year: SAR ${fmt(amt * r)}, or SAR ${fmt(amt * r / 12)} a month`;
+      $('cta').firstElementChild.textContent = 'Open with ' + PLANS[plan].name;
+      document.querySelectorAll('.plan').forEach((el, p) => {
+        el.querySelector('.rate').textContent = pct(rateOf(p, amt));
+        el.querySelector('.drop').textContent = i < 2 ? `Drops to ${pct(PLANS[p].rates[i + 1])} from SAR ${TIERS[i] / 1e6}M` : 'Lowest rate for this service';
+      });
+      if (say) {
+        clearTimeout(sayT);
+        sayT = setTimeout(() => {
+          const tot = amt * Math.pow(GROWTH, years), kept = tot * keepShare(r, years);
+          $('live').textContent = `${PLANS[plan].name} at ${pct(r)}: you keep SAR ${fmt(nice(kept))} after ${years} years. Fees take SAR ${fmt(nice(tot - kept))}.`;
+        }, 500);
+      }
+    }
+
+    /* ---------- Loop: eases while something changes, then idles on a slow rosette drift ---------- */
+    let visible = true, raf = 0, last = 0, tick = 0;
+    function step(dt) {
+      const e = reduceMotion ? 1 : 1 - Math.exp(-dt * 9), go = (k, v) => now[k] += (v - now[k]) * e;
+      go('la', Math.log(goal.amt)); go('rate', rateOf(goal.plan, goal.amt)); go('years', goal.years);
+      go('tear', torn ? 1 : hover ? .42 : .2);
+      now.w = now.w.map((v, i) => v + ((i === PLANS[goal.plan].lobes ? 1 : 0) - v) * e);
+      now.draw = Math.min(1, now.draw + dt / 1.8);
+      return Math.abs(now.la - Math.log(goal.amt)) + Math.abs(now.rate - rateOf(goal.plan, goal.amt)) * 1e3 + Math.abs(now.years - goal.years) + Math.abs(now.tear - (torn ? 1 : hover ? .42 : .2)) + (1 - now.draw) > .001;
+    }
+    function frame(t) {
+      raf = 0;
+      const dt = Math.min(.05, (t - last) / 1000 || .016); last = t;
+      const busy = step(dt); phase += dt * .012;
+      if (busy || tick++ % 2 === 0) { figures(); paint(); }
+      if (visible) raf = requestAnimationFrame(frame);
+    }
+    function kick() {
+      if (reduceMotion) { step(1); figures(); paint(); }
+      else if (!raf && visible) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    }
+
+    /* ---------- Controls ---------- */
+    $('amt').addEventListener('input', e => {
+      const v = Math.pow(10, 6 + e.target.value / 500), s = v < 1e7 ? 1e5 : 1e6;
+      goal.amt = Math.round(v / s) * s; labels(true); kick();
+    });
+    $('years').addEventListener('change', e => { goal.years = +e.target.value; labels(true); kick(); });
+    $('plans').addEventListener('change', e => { goal.plan = +e.target.value; labels(true); kick(); });
+    const toggle = () => { torn = !torn; $('tear').textContent = torn ? 'Put it back' : 'Tear off the fee'; kick(); };
+    $('tear').addEventListener('click', toggle);
+    $('stub').addEventListener('click', toggle);
+    for (const el of [$('tear'), $('stub')]) {
+      el.addEventListener('pointerenter', () => { hover = true; kick(); });
+      el.addEventListener('pointerleave', () => { hover = false; kick(); });
+    }
+
+    /* ---------- Loupe: the lens shows the same line at reading size ---------- */
+    const CLAUSES = ['No entry fee', 'No exit fee', 'No performance fee', 'No custody mark-up', 'No commission from fund houses', 'Leave any day'];
+    const SCALE = .2, tiny = micro.firstElementChild, loupe = $('loupe'), big = loupe.querySelector('span');
+    // The line repeats like real microprint; each clause is its own span so the loupe knows what it is over
+    const line = Array(8).fill(CLAUSES).flat().map(c => `<i style="font-style:normal;margin-right:1.1em">${c}</i>`).join('');
+    tiny.innerHTML = big.innerHTML = line;
+    const parts = [...big.children];
+    const middle = el => el.offsetLeft + el.offsetWidth / 2;
+    // Open on a "No exit fee", clear of the figures when the note is wide enough
+    const opening = max => middle(W < 520 ? parts[1] : parts.find((el, i) => i % CLAUSES.length === 1 && middle(el) > max * .5) || parts[1]);
+    let moved = false, at = null; // position along the line, in reading-size pixels
+    function placeLoupe() {
+      const max = micro.clientWidth / SCALE;
+      at = Math.min(max, Math.max(0, at === null ? opening(max) : at));
+      loupe.style.transform = `translateX(${micro.offsetLeft + at * SCALE}px)`;
+      big.style.transform = `translateX(${loupe.offsetWidth / 2 - 5 - at}px)`;
+      const i = parts.findIndex(el => at <= el.offsetLeft + el.offsetWidth);
+      loupe.setAttribute('aria-valuenow', Math.round(at / max * 100));
+      loupe.setAttribute('aria-valuetext', CLAUSES[Math.max(0, i) % CLAUSES.length]);
+    }
+    const slide = e => {
+      moved = true;
+      at = (e.clientX - micro.getBoundingClientRect().left) / SCALE; placeLoupe();
+    };
+    loupe.addEventListener('pointerdown', e => { loupe.setPointerCapture(e.pointerId); });
+    loupe.addEventListener('pointermove', e => { if (loupe.hasPointerCapture(e.pointerId)) slide(e); });
+    loupe.addEventListener('keydown', e => {
+      // Arrow keys step clause by clause
+      const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+      if (!d && e.key !== 'Home' && e.key !== 'End') return;
+      e.preventDefault(); moved = true;
+      if (d) { const next = (d > 0 ? parts : [...parts].reverse()).find(el => (middle(el) - at) * d > 1); if (next) at = middle(next); }
+      else at = e.key === 'Home' ? middle(parts[0]) : Infinity;
+      placeLoupe();
+    });
+
+    /* ---------- Start ---------- */
+    const relayout = () => { size(); labels(false); figures(); placeLoupe(); if (now.tot) paint(); kick(); };
+    new ResizeObserver(relayout).observe(note);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) kick(); }).observe(note);
+    document.fonts.ready.then(() => { if (!moved) at = null; relayout(); });
+    labels(false);
+  </script>
+</body>
+</html>
