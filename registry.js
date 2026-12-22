@@ -296,5 +296,16 @@ window.EMS_REGISTRY = [
     path: "dashboards/06-volara-drone-ops/",
     accent: "#3CC8FF",
     summary: "Map-first drone delivery control over real Jordan: true elevation and border at country scale, 88,000 real Amman buildings and streets at city scale, and a live camera from the selected drone."
+  },
+  {
+    id: "section-01",
+    kind: "section",
+    type: "Pricing",
+    title: "Ostrel",
+    industry: "Asset management",
+    tags: ["Generative guilloché", "To-scale fee slice", "Tear-off stub", "Small-print loupe"],
+    path: "sections/pricing/01-ostrel-fees/",
+    accent: "#2C6E49",
+    summary: "Pricing as an engraved banknote: choose a service, amount and horizon, and the note perforates exactly where the fee cuts. Tear it off, or read the small print through a loupe."
   }
 ];
