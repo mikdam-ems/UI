@@ -296,5 +296,16 @@ window.EMS_REGISTRY = [
     path: "dashboards/06-volara-drone-ops/",
     accent: "#3CC8FF",
     summary: "Map-first drone delivery control over real Jordan: true elevation and border at country scale, 88,000 real Amman buildings and streets at city scale, and a live camera from the selected drone."
+  },
+  {
+    id: "section-02",
+    kind: "section",
+    type: "Stats",
+    title: "Uwar أُوار",
+    industry: "Renewable energy",
+    tags: ["Arabic RTL", "Kashida as chart", "Day scrubber", "Live equation", "Sky themes"],
+    path: "sections/stats/01-uwar-energy/",
+    accent: "#FFC43A",
+    summary: "Arabic stats where the words are the charts: شمس, رياح and تخزين stretch across 24 hours and thicken with every megawatt, always adding up to 300."
   }
 ];
