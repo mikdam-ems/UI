@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>أُوار · يوم من الطاقة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700&family=Almarai:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../shared/base.css">
+  <style>
+    /* Registered so the whole sky can cross-fade when the hour crosses sunrise or sunset. */
+    @property --sky { syntax: "<color>"; inherits: true; initial-value: #FFC43A; }
+    @property --disc { syntax: "<color>"; inherits: true; initial-value: #FFD467; }
+    @property --ink { syntax: "<color>"; inherits: true; initial-value: #3A1030; }
+    @property --sun { syntax: "<color>"; inherits: true; initial-value: #C92A08; }
+    @property --wind { syntax: "<color>"; inherits: true; initial-value: #0A5558; }
+    @property --store { syntax: "<color>"; inherits: true; initial-value: #3A1030; }
+
+    :root {
+      --display: "Alexandria", "Noto Kufi Arabic", system-ui, sans-serif;
+      --body: "Almarai", "Noto Sans Arabic", system-ui, sans-serif;
+      --ease: cubic-bezier(.2, .8, .2, 1);
+    }
+    body { background: #FFC43A; font-family: var(--body); }
+
+    .day {
+      --sky: #FFC43A; --disc: #FFD66E; --ink: #3A1030; --sun: #C92A08; --wind: #0A5558; --store: #3A1030;
+      position: relative; overflow: hidden; min-height: 100svh;
+      display: flex; flex-direction: column;
+      padding: clamp(18px, 3.2vh, 44px) clamp(16px, 4.4vw, 88px) clamp(20px, 3.4vh, 44px);
+      background: var(--sky); color: var(--ink);
+      transition: --sky .9s ease, --disc .9s ease, --ink .5s ease, --sun .5s ease, --wind .5s ease, --store .5s ease;
+    }
+    .day[data-sky="dawn"]  { --sky: #F7BFA8; --disc: #FBD3BF; --ink: #3A1030; --sun: #B5270A; --wind: #0A5558; --store: #3A1030; }
+    .day[data-sky="dusk"]  { --sky: #A42A4B; --disc: #B93E54; --ink: #FFEBD8; --sun: #FFC857; --wind: #A8E6DA; --store: #FFEBD8; }
+    .day[data-sky="night"] { --sky: #260F31; --disc: #3A1C47; --ink: #FBE6D6; --sun: #FFB930; --wind: #7ED4C6; --store: #FF9478; }
+    :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+    /* ---------- Header ---------- */
+    .bar { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font: 700 20px/1.4 var(--display); }
+    .brand svg { width: 26px; height: 26px; }
+    .pick { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; gap: 6px 26px; }
+    .pick label { position: relative; padding: 8px 0; font-size: 16px; line-height: 1.5; cursor: pointer; white-space: nowrap; }
+    .pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+    .pick span { display: block; background: linear-gradient(currentColor, currentColor) right 100% / 0 2px no-repeat; padding-bottom: 3px; transition: background-size .35s var(--ease); }
+    .pick label:hover span { background-size: 40% 2px; }
+    .pick input:checked + span { font-weight: 700; background-size: 100% 2px; }
+    .pick input:focus-visible + span { outline: 2px solid currentColor; outline-offset: 4px; }
+
+    .head { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 30%); gap: 14px 48px; align-items: end; margin-top: clamp(8px, 1.8vh, 28px); }
+    h2 { margin: 0; font: 700 clamp(33px, 3.9vw, 78px)/1.35 var(--display); white-space: nowrap; }
+    .head p { margin: 0 0 .5em; font-size: clamp(16px, 1.15vw, 20px); line-height: 1.75; text-wrap: pretty; }
+
+    /* ---------- The words ---------- */
+    .chart { position: relative; flex: 1 1 auto; min-height: 340px; margin-top: clamp(6px, 1.4vh, 20px); }
+    .chart svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .chart text { font-family: var(--display); direction: rtl; }
+    .w { font-weight: 700; }
+    .w-sun { fill: var(--sun); } .w-wind { fill: var(--wind); } .w-store { fill: var(--store); }
+    .disc { fill: var(--disc); }
+    .note { font-size: 15px; font-weight: 600; transition: opacity .25s; }
+    .in { fill: var(--sky); }
+    .tick { font-size: 14px; fill: var(--ink); transition: opacity .2s; }
+    .axis { stroke: var(--ink); stroke-width: 1; opacity: .45; }
+    .now line { stroke: var(--ink); stroke-width: 2; }
+    .now circle { fill: var(--sky); stroke: var(--ink); stroke-width: 2.5; }
+    .now rect { fill: var(--ink); }
+    .now text { fill: var(--sky); font-size: 16px; font-weight: 600; }
+    .scrub { -webkit-appearance: none; appearance: none; position: absolute; top: 0; bottom: 0; height: 100%; margin: 0; background: none; cursor: ew-resize; touch-action: pan-y; outline: none; }
+    .scrub::-webkit-slider-runnable-track { height: 100%; background: none; }
+    .scrub::-webkit-slider-thumb { -webkit-appearance: none; width: 2px; height: 100%; background: none; border: 0; }
+    .scrub::-moz-range-track { height: 100%; background: none; }
+    .scrub::-moz-range-thumb { width: 2px; height: 100%; background: none; border: 0; }
+    .chart:has(.scrub:focus-visible) .now rect { stroke: var(--ink); stroke-width: 2; paint-order: stroke; outline: 2px solid var(--ink); outline-offset: 3px; }
+    .plain { display: none; }
+    html:not(.js) .chart { min-height: 0; flex: none; }
+    html:not(.js) :is(.chart svg, .scrub, .play, .pick) { display: none; }
+    html:not(.js) .plain { display: block; margin: 0; font: 700 clamp(40px, 7vw, 120px)/1.7 var(--display); }
+
+    /* ---------- The hour as a sum ---------- */
+    .sum { position: relative; display: flex; align-items: flex-start; gap: clamp(14px, 2vw, 40px); margin: clamp(10px, 2.2vh, 34px) 0 0; }
+    .sum > div { min-width: clamp(104px, 10.4vw, 200px); }
+    .sum .t { font-size: 16px; font-weight: 700; line-height: 1.5; }
+    .sum p { margin: 0; }
+    .num { font: 700 clamp(38px, 3.7vw, 70px)/1.25 var(--display); }
+    .num small { font-size: 16px; font-weight: 600; }
+    .sub { font-size: 15px; line-height: 1.5; }
+    .op { align-self: flex-start; font: 400 clamp(28px, 2.6vw, 48px)/1 var(--display); padding-top: calc(24px + .32em); }
+    .play { margin-inline-start: auto; align-self: center; display: inline-flex; align-items: center; gap: 12px; height: 52px; padding: 0 22px; border: 0; border-radius: 26px; background: var(--ink); color: var(--sky); font: 600 16px/1 var(--display); white-space: nowrap; }
+    .play svg { width: 16px; height: 16px; fill: currentColor; }
+    .play:hover { box-shadow: 0 0 0 4px color-mix(in srgb, var(--ink) 25%, transparent); }
+    .play:active { transform: scale(.98); }
+    .legal { position: relative; margin: clamp(8px, 1.6vh, 22px) 0 0; padding-inline-start: 168px; font-size: 14px; line-height: 1.6; min-height: 32px; display: flex; align-items: center; }
+
+    @media (max-width: 1000px) {
+      .head { grid-template-columns: minmax(0, 1fr); }
+      h2 { white-space: normal; text-wrap: balance; }
+      .head p { max-width: 60ch; }
+      .chart { flex: 1 0 460px; max-height: 640px; }
+      .sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .sum .op { display: none; }
+      .play { grid-column: 1 / -1; margin: 6px 0 0; justify-self: start; }
+    }
+    @media (max-width: 640px) {
+      .bar { flex-direction: column; align-items: flex-start; gap: 8px; }
+      .pick { gap: 4px 20px; flex-wrap: wrap; }
+      .chart { flex: none; height: 400px; }
+      .note, .tick { font-size: 13px; }
+      .sum { grid-template-columns: 1fr 1fr; gap: 18px 16px; }
+      .play { width: 100%; justify-content: center; }
+      .legal { padding: 0 0 48px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .day { transition: none; } .play { display: none; } }
+  </style>
+  <script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+  <section class="day" id="day" data-sky="day" aria-labelledby="title">
+    <div class="bar">
+      <span class="brand">
+        <svg viewBox="0 0 26 26" aria-hidden="true" fill="currentColor"><path d="M5 13a8 8 0 0 1 16 0z"/><path d="M0 16h26v4H0z"/></svg>
+        أُوار
+      </span>
+      <fieldset class="pick" id="pick">
+        <legend style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden">نوع اليوم</legend>
+        <label><input type="radio" name="d" value="summer" checked><span>يوم صيفي</span></label>
+        <label><input type="radio" name="d" value="winter"><span>يوم شتوي</span></label>
+        <label><input type="radio" name="d" value="windy"><span>يوم عاصف</span></label>
+      </fieldset>
+    </div>
+
+    <div class="head">
+      <h2 id="title">تغيب الشمس، ولا يغيب التيّار</h2>
+      <p>نسلّم ٣٠٠ ميغاواط في كل ساعة من اليوم. امتداد كل كلمة هو يومها: يثخن الحرف حين تعمل، ويرقّ حين تهدأ.</p>
+    </div>
+
+    <div class="chart" id="chart">
+      <p class="plain">شـــمس ريـــاح تخـــزين</p>
+      <svg id="svg" aria-hidden="true"></svg>
+      <input class="scrub" id="scrub" type="range" min="0" max="24" step="0.25" value="15" aria-label="ساعة اليوم">
+    </div>
+
+    <div class="sum" id="sum">
+      <div><p class="t">شمس</p><p class="num" id="n-sun">٥٤٢</p><p class="sub" id="s-sun">&nbsp;</p></div>
+      <span class="op" aria-hidden="true">+</span>
+      <div><p class="t">رياح</p><p class="num" id="n-wind">٩٧</p><p class="sub" id="s-wind">&nbsp;</p></div>
+      <span class="op" id="op" aria-hidden="true">−</span>
+      <div><p class="t" id="t-store">شحن التخزين</p><p class="num" id="n-store">٣٣٩</p><p class="sub" id="s-store">&nbsp;</p></div>
+      <span class="op" aria-hidden="true">=</span>
+      <div><p class="t">إلى الشبكة</p><p class="num">٣٠٠ <small>ميغاواط</small></p><p class="sub">٧٫٢ غيغاواط ساعة اليوم</p></div>
+      <button class="play" id="play" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="ico" d="M14 1v14L2 8z"/></svg><span id="play-t">شغّل اليوم</span></button>
+    </div>
+    <p class="legal">أرقام توضيحية من نموذج محاكاة. أُوار علامة خيالية.</p>
+  </section>
+
+  <a class="ems-back" href="../../../" dir="ltr" lang="en">← EMS Showcase</a>
+
+  <script>
+  (() => {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const $ = id => document.getElementById(id);
+    const ar = (n, d = 0) => n.toLocaleString('ar-SA-u-nu-arab', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: false });
+    const clock = h => { const m = Math.round(h * 60) % 1440; const H = Math.floor(m / 60); return ar(H % 12 || 12) + ':' + ar(m % 60).padStart(2, '٠') + (H < 12 ? ' ص' : ' م'); };
+
+    /* ---------- Model ----------
+       The plant owes the grid 300 MW every hour. Storage is whatever is left over:
+       store = 300 - sun - wind (positive feeds the grid, negative charges).
+       The sun's peak is solved so the battery ends each day where it began. */
+    const FIRM = 300, N = 96, CAP = 3600, EFF = .92;
+    const DAYS = {
+      summer: { rise: 5.3, set: 18.8, wind: h => 62 + 34 * Math.sin((h - 11) / 24 * 2 * Math.PI) + 9 * Math.sin(h * 1.3) },
+      winter: { rise: 6.7, set: 17.2, wind: h => 128 + 40 * Math.cos((h - 3) / 24 * 2 * Math.PI) + 14 * Math.sin(h * .9) },
+      windy:  { rise: 6, set: 18.2, wind: h => 205 + 38 * Math.sin((h - 9) / 24 * 2 * Math.PI) + 24 * Math.sin(h * 1.55 + 1) + 11 * Math.sin(h * 3.1) }
+    };
+    for (const d of Object.values(DAYS)) {
+      const bell = h => h <= d.rise || h >= d.set ? 0 : Math.pow(Math.sin((h - d.rise) / (d.set - d.rise) * Math.PI), 1.25);
+      const drift = p => { let e = 0; for (let i = 0; i < N; i++) { const s = FIRM - d.wind(i / 4) - p * bell(i / 4); e -= s > 0 ? s : s * EFF; } return e; };
+      let lo = 0, hi = 2000;
+      for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; drift(m) > 0 ? hi = m : lo = m; }
+      d.sun = []; d.w = []; d.st = []; d.soc = [0];
+      for (let i = 0; i <= N; i++) {
+        d.sun[i] = hi * bell(i / 4); d.w[i] = d.wind(i / 4); d.st[i] = FIRM - d.sun[i] - d.w[i];
+        if (i < N) d.soc[i + 1] = d.soc[i] - (d.st[i] > 0 ? d.st[i] : d.st[i] * EFF) / 4;
+      }
+      const top = Math.max(...d.soc); d.soc = d.soc.map(v => (v - top + CAP * .96) / CAP);
+      d.gwh = a => a.slice(0, N).reduce((s, v) => s + v, 0) / 4000;
+    }
+    const all = Object.values(DAYS);
+    const MAX = { sun: Math.max(...all.flatMap(d => d.sun)), wind: Math.max(...all.flatMap(d => d.w)), out: Math.max(...all.flatMap(d => d.st)), chg: -Math.min(...all.flatMap(d => d.st)) };
+
+    /* ---------- State ---------- */
+    let day = 'summer', hour = 15, L = null;
+    let cur = { sun: [...DAYS.summer.sun], w: [...DAYS.summer.w], st: [...DAYS.summer.st], rise: DAYS.summer.rise, set: DAYS.summer.set };
+    let stretch = reduce ? 1 : 0, swell = reduce ? 1 : 0;   // intro: first the letter stretches, then it fills
+
+    /* ---------- Drawing ---------- */
+    const NS = 'http://www.w3.org/2000/svg', svg = $('svg'), chart = $('chart'), scrub = $('scrub');
+    const el = (n, c, p = svg) => { const e = document.createElementNS(NS, n); if (c) e.setAttribute('class', c); p.append(e); return e; };
+    const set = (e, o) => { for (const k in o) e.setAttribute(k, o[k]); return e; };
+    const TICKS = { 0: ['منتصف الليل', '١٢ ص'], 6: ['٦ صباحاً', ''], 12: ['الظهر', 'الظهر'], 18: ['٦ مساءً', ''], 24: ['منتصف الليل', '١٢ ص'] };
+    const J = '\u200d';
+    const WORDS = [['sun', 'ش' + J, J + 'مس'], ['wind', 'ري' + J, J + 'اح'], ['store', 'تخ' + J, J + 'زين']];
+    const moon = el('circle', 'disc'), sol = el('circle', 'disc');
+    const axis = el('line', 'axis');
+    const ticks = [0, 6, 12, 18, 24].map(h => { const t = el('text', 'tick'); t.h = h; set(t, { 'text-anchor': 'middle' }); return t; });
+    const rows = WORDS.map(([k, a, b]) => {
+      const path = el('path', 'w-' + k), r = el('text', 'w w-' + k), l = el('text', 'w w-' + k);
+      r.textContent = a; l.textContent = b;
+      set(r, { 'text-anchor': 'end' }); set(l, { 'text-anchor': 'start' });
+      return { k, path, r, l, a, b };
+    });
+    const notes = [el('text', 'note in'), el('text', 'note in'), el('text', 'note w-store')];
+    notes.forEach(n => set(n, { 'text-anchor': 'middle' }));
+    notes[1].textContent = 'يشحن نهاراً'; notes[2].textContent = 'يغذّي ليلاً';
+    const now = el('g', 'now'), nl = el('line', '', now), dots = rows.map(() => set(el('circle', '', now), { r: 5.5 }));
+    const nr = set(el('rect', '', now), { width: 84, height: 30, rx: 15 }), nt = set(el('text', '', now), { 'text-anchor': 'middle' });
+
+    const pen = document.createElement('canvas').getContext('2d');
+    function layout() {
+      const W = chart.clientWidth, H = chart.clientHeight, foot = 40;
+      const fs = Math.min(W * (W < 640 ? .135 : .15), H * .235, 170);
+      // .178em is the height of Alexandria Bold's joining stroke, so the path meets the letters exactly.
+      const up = fs * .178, dn = 0;
+      pen.direction = 'rtl';
+      pen.font = `700 ${fs}px Alexandria`;
+      // Every word is flush with both margins; the thin stroke takes up the difference in letter widths.
+      rows.forEach(r => { r.wa = pen.measureText(r.a).width; r.wb = pen.measureText(r.b).width; });
+      const wr = Math.max(...rows.map(r => r.wa)), wl = Math.max(...rows.map(r => r.wb));
+      const lead = Math.max(8, fs * .16);
+      const x0 = W - wr - lead, x1 = wl + lead;                       // midnight on the right, midnight again on the left
+      // One MW scale for all three rows: the largest that still lets letters and swellings clear each other.
+      let k = 1, b;
+      for (; k > .02; k *= .98) {
+        const b1 = Math.max(MAX.sun * k + up, fs * .95) + 4;
+        const b2 = b1 + Math.max(MAX.wind * k + up + dn + 12, fs * 1.08);
+        const b3 = b2 + Math.max(MAX.out * k + up + dn + 12, fs * 1.2);
+        b = [b1, b2, b3];
+        if (b3 + dn + Math.max(MAX.chg * k, fs * .3) + 10 <= H - foot) break;
+      }
+      const slack = Math.max(0, H - foot - 10 - (b[2] + dn + Math.max(MAX.chg * k, fs * .3)));
+      b = b.map((v, i) => v + slack * i / 3);
+      L = { W, H, fs, up, dn, lead, x0, x1, k, b, X: h => x0 + (x1 - x0) * h / 24, ay: H - foot + 4 };
+      set(svg, { viewBox: `0 0 ${W} ${H}` });
+      rows.forEach((r, i) => { for (const t of [r.r, r.l]) { t.style.fontSize = fs + 'px'; t.setAttribute('y', b[i]); } r.r.setAttribute('x', W - r.wa); });
+      set(axis, { x1, x2: x0, y1: L.ay, y2: L.ay });
+      ticks.forEach(t => { t.textContent = TICKS[t.h][x0 - x1 > 420 ? 0 : 1]; set(t, { x: L.X(t.h), y: L.ay + 26 }); });
+      scrub.style.left = x1 - 1 + 'px'; scrub.style.width = x0 - x1 + 2 + 'px';
+      draw();
+    }
+    const at = (a, h) => { const i = Math.min(N - 1, Math.floor(h * 4)), f = h * 4 - i; return a[i] + (a[i + 1] - a[i]) * f; };
+
+    function draw() {
+      if (!L) return;
+      const { W, up, dn, lead, x0, x1, k, b, X } = L;
+      rows.forEach((r, i) => {
+        const y = b[i], a = [cur.sun, cur.w, cur.st][i];
+        // While stretching, the far half of each word travels from "joined" to the end of the day.
+        const s0 = W - r.wa, far = r.wb, near = s0 - lead * .8, end = near - (near - far) * stretch;
+        const sx = x => s0 - (s0 - x) * (s0 - end) / (s0 - far);
+        r.l.setAttribute('x', end);
+        const T = [], B = [];
+        const put = (x, v) => { T.push(sx(x).toFixed(1) + ' ' + (y - up - Math.max(0, v) * k * swell).toFixed(1)); B.push(sx(x).toFixed(1) + ' ' + (y + dn - Math.min(0, v) * k * swell).toFixed(1)); };
+        // Outside the day the stroke eases into the first and last value, so the letters join cleanly.
+        put(s0 + 1, 0); put(x0 + lead, 0); for (let j = 1; j < 8; j++) { const e = j / 8; put(x0 + lead * (1 - e), a[0] * e * e * (3 - 2 * e)); }
+        for (let j = 0; j <= N; j++) put(X(j / 4), a[j]);
+        for (let j = 7; j > 0; j--) { const e = j / 8; put(x1 - lead * (1 - e), a[N] * e * e * (3 - 2 * e)); }
+        put(x1 - lead, 0); put(far - 1, 0);
+        r.path.setAttribute('d', 'M' + T.join('L') + 'L' + B.reverse().join('L') + 'Z');
+      });
+
+      const x = X(hour), noon = (cur.rise + cur.set) / 2, alt = Math.cos((hour - noon) / 24 * 2 * Math.PI);
+      const R = Math.min(L.H * .42, L.W * .3), mid = L.H * .72, amp = L.H * .5;
+      set(sol, { cx: x, cy: mid - alt * amp + (alt < 0 ? -alt * R * 2.4 : 0), r: R });
+      set(moon, { cx: x, cy: mid + alt * amp + (alt > 0 ? alt * R * 2.4 : 0), r: R * .55 });
+
+      sol.style.opacity = Math.max(0, Math.min(1, (alt + .45) / .3)); moon.style.opacity = Math.max(0, Math.min(1, (-alt - .15) / .3));
+
+      const v = [at(cur.sun, hour), at(cur.w, hour), at(cur.st, hour)];
+      const ys = v.map((n, i) => n < 0 ? b[i] + dn - n * k : b[i] - up - n * k);
+      set(nl, { x1: x, x2: x, y1: Math.max(-6, b[0] - up - MAX.sun * k - 2), y2: L.ay });
+      dots.forEach((d, i) => set(d, { cx: x, cy: ys[i] }));
+      set(nr, { x: x - 42, y: L.ay + 6 }); set(nt, { x, y: L.ay + 27 }); nt.textContent = clock(hour);
+      now.style.opacity = swell > .95 ? 1 : 0;
+      ticks.forEach(t => t.style.opacity = Math.abs(X(t.h) - x) < (x0 - x1 > 420 ? 86 : 76) ? 0 : .85);
+
+      // Labels sit inside the swelling, only where it is thick enough to hold them.
+      const pk = Math.max(...cur.sun), nx = X(noon), ch = -Math.min(...cur.st), wide = x0 - x1 > 420;
+      const show = (n, ok, px, y) => { set(n, { x: px, y }); n.style.opacity = ok && wide && swell > .95 && Math.abs(px - x) > 74 ? 1 : 0; };
+      notes[0].textContent = 'الذروة ' + ar(Math.round(pk));
+      show(notes[0], pk * k > 34, nx, b[0] - up * .5 - pk * k * .42);
+      show(notes[1], ch * k > 26, nx, b[2] + dn + ch * k * .5 - 2);
+      show(notes[2], true, X(21.6), b[2] - up - Math.max(...cur.st.slice(80, 93)) * k - 10);
+      read(v);
+    }
+
+    let last = '';
+    function read(v) {
+      const d = DAYS[day], s = Math.round(v[0]), w = Math.round(v[1]), t = FIRM - s - w, c = t < 0;
+      const sky = Math.abs(hour - cur.rise) < .9 ? 'dawn' : Math.abs(hour - cur.set) < 1 ? 'dusk' : hour > cur.rise && hour < cur.set ? 'day' : 'night';
+      const key = [s, w, sky, day, hour].join(); if (key === last) return; last = key;
+      $('day').dataset.sky = sky;
+      $('n-sun').textContent = ar(s); $('n-wind').textContent = ar(w); $('n-store').textContent = ar(Math.abs(t));
+      $('t-store').textContent = c ? 'شحن التخزين' : 'من التخزين'; $('op').textContent = c ? '−' : '+';
+      const soc = Math.round(at(d.soc, hour) * 100);
+      $('s-sun').textContent = ar(d.gwh(d.sun), 1) + ' غيغاواط ساعة اليوم'; $('s-wind').textContent = ar(d.gwh(d.w), 1) + ' غيغاواط ساعة اليوم';
+      $('s-store').textContent = 'البطارية ' + ar(soc) + '٪';
+      scrub.setAttribute('aria-valuetext', `الساعة ${clock(hour)}، شمس ${ar(s)}، رياح ${ar(w)}، ${c ? 'شحن' : 'من التخزين'} ${ar(Math.abs(t))}، إلى الشبكة ${ar(FIRM)} ميغاواط`);
+    }
+
+    /* ---------- Motion ---------- */
+    const jobs = {};
+    const tween = (name, ms, fn, done) => {
+      cancelAnimationFrame(jobs[name]);
+      if (reduce) { fn(1); draw(); done && done(); return; }
+      let t0;
+      const step = t => { t0 ??= t; const p = Math.min(1, (t - t0) / ms); fn(p); draw(); p < 1 ? jobs[name] = requestAnimationFrame(step) : done && done(); };
+      jobs[name] = requestAnimationFrame(step);
+    };
+    const io = p => p < .5 ? 8 * p ** 4 : 1 - (-2 * p + 2) ** 4 / 2, out = p => 1 - (1 - p) ** 4;
+
+    $('pick').addEventListener('change', e => {
+      day = e.target.value;
+      const from = cur, to = DAYS[day], mix = (a, b, p) => a.map((v, i) => v + (b[i] - v) * p);
+      tween('day', 900, p => { const q = out(p); cur = { sun: mix(from.sun, to.sun, q), w: mix(from.w, to.w, q), st: mix(from.st, to.st, q), rise: from.rise + (to.rise - from.rise) * q, set: from.set + (to.set - from.set) * q }; });
+    });
+
+    let playing = false;
+    const stop = () => { playing = false; cancelAnimationFrame(jobs.play); $('play-t').textContent = 'شغّل اليوم'; $('ico').setAttribute('d', 'M14 1v14L2 8z'); };
+    $('play').addEventListener('click', () => {
+      if (playing) return stop();
+      finish(); playing = true; $('play-t').textContent = 'أوقف اليوم'; $('ico').setAttribute('d', 'M2 1h4v14H2zM10 1h4v14h-4z');
+      const h0 = hour % 24;
+      tween('play', 15000, p => { hour = (h0 + 24 * p) % 24; scrub.value = hour; }, () => { stop(); hour = h0; scrub.value = h0; draw(); });
+    });
+    scrub.addEventListener('input', () => { stop(); finish(); hour = +scrub.value; draw(); });
+    const finish = () => { cancelAnimationFrame(jobs.intro); stretch = swell = 1; };
+
+    document.fonts.load('700 100px Alexandria', 'شمس').catch(() => {}).then(() => {
+      layout();
+      new ResizeObserver(layout).observe(chart);
+      if (reduce) return;
+      const go = () => tween('intro', 2300, p => { stretch = io(Math.min(1, p / .55)); swell = out(Math.max(0, (p - .5) / .5)); });
+      const see = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { see.disconnect(); setTimeout(go, 350); } }, { threshold: .3 });
+      see.observe(chart);
+    });
+  })();
+  </script>
+</body>
+</html>
