@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Storeyhold · How off-plan escrow works</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../shared/base.css">
+  <style>
+    :root {
+      --sky: #F6C1CA; --soil: #470D20; --blush: #FFDFE3; --jade: #5FDDB2; --oxide: #C2301A;
+      --display: "Young Serif", Georgia, serif;
+      --body: "Hanken Grotesk", system-ui, sans-serif;
+      --pad: clamp(16px, 4.4vw, 88px);
+    }
+    body { background: var(--soil); font-family: var(--body); color: var(--soil); }
+    p, h2, ol { margin: 0; padding: 0; }
+    button { font-family: var(--body); }
+    :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+    .site { --gy: 66%; position: relative; height: 100svh; min-height: 680px; overflow: hidden; background: linear-gradient(var(--sky) var(--gy), var(--soil) 0); }
+    .site canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+    /* ---------- Above ground ---------- */
+    .above { position: absolute; inset: 0 auto auto var(--pad); width: min(48vw, 900px); height: var(--gy); display: flex; flex-direction: column; padding: clamp(20px, 3.4vh, 40px) 0 clamp(16px, 2.6vh, 30px); }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; letter-spacing: -.01em; }
+    .brand svg { width: 26px; height: 28px; }
+    h2 { margin-top: clamp(14px, 4.4vh, 60px); font: 400 clamp(38px, 4.15vw, 80px)/1.08 var(--display); letter-spacing: -.02em; }
+    h2 span { display: block; white-space: nowrap; }
+    .lede { margin-top: clamp(12px, 2.2vh, 26px); max-width: 44ch; font-size: clamp(16px, 1.05vw, 20px); line-height: 1.5; text-wrap: pretty; }
+    .fig .t { font-size: 16px; font-weight: 600; line-height: 1.4; }
+    .fig .n { font: 400 clamp(32px, 2.9vw, 56px)/1.12 var(--display); letter-spacing: -.015em; white-space: nowrap; font-variant-numeric: lining-nums; }
+    .fig .n small { font: 600 16px/1 var(--body); letter-spacing: 0; margin-right: 7px; }
+    .above .fig { margin-top: auto; }
+
+    /* ---------- Below ground ---------- */
+    .below { position: absolute; left: var(--pad); top: var(--gy); width: min(40vw, 620px); padding-top: clamp(16px, 2.6vh, 30px); color: var(--blush); }
+    .figs { display: flex; gap: clamp(28px, 3.4vw, 64px); }
+    .figs .fig { min-width: clamp(136px, 13vw, 250px); }
+    #held { color: var(--jade); }
+    .stop { display: flex; align-items: center; gap: 18px; margin-top: clamp(12px, 2.2vh, 26px); }
+    .stop p { font-size: 15px; line-height: 1.45; max-width: 40ch; text-wrap: pretty; }
+    .btn { flex: none; height: 44px; padding: 0 18px; border: 1.5px solid var(--blush); border-radius: 4px; background: none; color: var(--blush); font-size: 15px; font-weight: 600; white-space: nowrap; transition: background .2s, color .2s; }
+    .btn:hover:not(:disabled), .btn[aria-pressed="true"] { background: var(--blush); color: var(--soil); }
+    .btn:disabled { opacity: .5; cursor: default; }
+
+    /* ---------- The calendar ---------- */
+    .cal { position: absolute; inset: auto var(--pad) 0; color: var(--blush); padding-bottom: 16px; }
+    .row { display: flex; gap: clamp(16px, 2vw, 36px); align-items: flex-start; }
+    .play { flex: none; width: 44px; height: 44px; border: 0; border-radius: 4px; background: var(--jade); color: var(--soil); display: grid; place-items: center; }
+    .play:hover { background: #8BEBCB; }
+    .play svg { width: 18px; height: 18px; fill: currentColor; }
+    .line { position: relative; flex: 1; min-width: 0; }
+    .rail { position: relative; height: 44px; }
+    .rail::before { content: ""; position: absolute; inset: 21px 0 auto; height: 2px; background: var(--blush); opacity: .45; }
+    .rail i { position: absolute; width: 2px; margin-left: -1px; height: 10px; background: var(--blush); bottom: 25px; opacity: .5; transition: opacity .2s; }
+    .rail i.pay { background: var(--jade); bottom: auto; top: 25px; }
+    .rail i.on { opacity: 1; }
+    .thumb { position: absolute; top: 7px; left: 0; height: 30px; width: 86px; margin-left: -43px; border-radius: 4px; background: var(--blush); color: var(--soil); font-size: 14px; font-weight: 700; line-height: 30px; text-align: center; pointer-events: none; font-variant-numeric: tabular-nums; }
+    .rail input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+    .rail input:focus-visible ~ .thumb { outline: 2px solid var(--jade); outline-offset: 3px; }
+    .steps { list-style: none; position: relative; height: 32px; }
+    .steps li { position: absolute; transform: translateX(-50%); }
+    .steps li:first-child { transform: none; } .steps li:last-child { transform: translateX(-100%); }
+    .steps button { border: 0; background: none; color: inherit; padding: 5px 4px; font-size: 14px; line-height: 20px; font-weight: 500; white-space: nowrap; opacity: .8; }
+    .steps li:first-child button { padding-left: 0; } .steps li:last-child button { padding-right: 0; }
+    .steps button:hover { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
+    .steps [aria-current] { opacity: 1; font-weight: 700; color: var(--jade); }
+    .steps .s { display: none; }
+    .legal { padding-left: calc(168px - var(--pad)); min-height: 32px; display: flex; align-items: center; font-size: 13px; line-height: 1.45; opacity: .85; }
+
+    @media (max-width: 1279px) { .steps .l { display: none; } .steps .s { display: inline; } }
+
+    html:not(.js) :is(.play, .rail, .stop, .steps) { display: none; }
+
+    @media (max-width: 1023px) {
+      .site { height: auto; min-height: 0; display: flex; flex-direction: column; background: var(--soil); }
+      .site > * { order: 5; }
+      .above, .below, .cal { position: relative; inset: auto; width: auto; height: auto; padding-inline: var(--pad); }
+      .above { order: 1; background: var(--sky); padding-bottom: 0; transition: background .6s; }
+      .above .fig { margin-top: 20px; }
+      h2 { font-size: clamp(27px, 8.7vw, 72px); }
+      .site canvas { order: 2; position: relative; height: clamp(500px, 74svh, 760px); }
+      .cal { order: 3; padding-top: 6px; padding-bottom: 4px; }
+      .below { order: 4; padding-top: 14px; }
+      .legal { order: 5; padding: 26px var(--pad) 66px; color: var(--blush); }
+    }
+    @media (max-width: 640px) {
+      .steps li:nth-child(2) { display: none; }
+      .steps button { font-size: 13px; padding: 5px 0; }
+      .figs { justify-content: space-between; gap: 16px; }
+      .fig .n { font-size: 28px; } .above .fig .n { font-size: 38px; }
+      .fig .n small { font-size: 14px; margin-right: 5px; }
+      .stop { flex-direction: column; align-items: stretch; gap: 12px; }
+      .stop p { max-width: none; min-height: 66px; }
+    }
+  </style>
+  <script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+  <section class="site" id="site" aria-labelledby="title">
+    <canvas id="c" aria-hidden="true"></canvas>
+
+    <div class="above" id="above">
+      <span class="brand">
+        <svg viewBox="0 0 26 28" aria-hidden="true"><path fill="#470D20" d="M4 0h18v5H4zM4 7h18v5H4zM0 14.5h26v2H0z"/><path fill="#0E8A68" d="M4 19h18v5H4z"/></svg>
+        Storeyhold
+      </span>
+      <h2 id="title"><span>The floor goes up.</span> <span>Then the money does.</span></h2>
+      <p class="lede">Buy off plan and every payment waits in escrow, under the site. Only when an engineer signs a finished level does one payment leave the ground to pay for it.</p>
+      <div class="fig"><p class="t">Paid out for signed levels</p><p class="n"><small>SAR</small><span id="built">800,000</span></p></div>
+    </div>
+
+    <div class="below">
+      <div class="figs">
+        <div class="fig"><p class="t">Waiting in escrow</p><p class="n" id="held"><small>SAR</small><span id="heldN">300,000</span></p></div>
+        <div class="fig"><p class="t">Not due yet</p><p class="n"><small>SAR</small><span id="due">400,000</span></p></div>
+      </div>
+      <noscript><p style="margin-top:18px;line-height:1.5">Groundworks signed July 2027. Floors 1 to 12 signed August 2027 to January 2029. Roof and lifts April 2029. Keys July 2029.</p></noscript>
+      <div class="stop">
+        <button class="btn" id="stop" type="button" aria-pressed="false">Stop the builder</button>
+        <p id="msg" role="status">See what happens to your money if the works never finish.</p>
+      </div>
+    </div>
+
+    <div class="cal" id="cal">
+      <div class="row">
+        <button class="play" id="play" type="button" aria-label="Play the build"><svg viewBox="0 0 18 18" aria-hidden="true"><path id="ico" d="M4 1l12 8-12 8z"/></svg></button>
+        <div class="line">
+          <div class="rail" id="rail"><input id="t" type="range" min="0" max="32" step="0.05" value="17" aria-label="Month of the build"><span class="thumb" id="thumb" aria-hidden="true"></span></div>
+          <ol class="steps" id="steps">
+            <li><button type="button" data-t="0"><span class="l">Reserve with 20%</span><span class="s">Reserve</span></button></li>
+            <li><button type="button" data-t="7.2"><span class="l">Groundworks signed</span><span class="s">Ground</span></button></li>
+            <li><button type="button" data-t="16.2"><span class="l">Halfway up</span><span class="s">Halfway</span></button></li>
+            <li><button type="button" data-t="25.2"><span class="l">Topped out</span><span class="s">Top</span></button></li>
+            <li><button type="button" data-t="32"><span class="l">Keys in hand</span><span class="s">Keys</span></button></li>
+          </ol>
+        </div>
+      </div>
+      <p class="legal" id="legal">Marks above the line are signed levels, marks below are your payments. Illustrative schedule for a SAR 1,500,000 home. Storeyhold is a fictional brand.</p>
+    </div>
+  </section>
+
+  <a class="ems-back" href="../../../">← EMS Showcase</a>
+
+  <script>
+  (() => {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const $ = id => document.getElementById(id);
+    const site = $('site'), cv = $('c'), g = cv.getContext('2d');
+    // On wide screens the legal line closes the calendar; on narrow ones it closes the section.
+    const wide = matchMedia('(min-width: 1024px)');
+    const placeLegal = () => (wide.matches ? $('cal') : site).append($('legal'));
+
+    /* ---------- Schedule ----------
+       SAR 1.5M in 15 equal blocks. One block is one payment and also one level.
+       PAY[j]: month block j reaches escrow. SIGN[k]: month level k is signed and block k is released. */
+    const N = 15, END = 32, UNIT = 100000, IN = .9, FLY = 1.15, HOME = 9;
+    const PAY = [0, 0, 0, ...Array.from({ length: 12 }, (_, i) => 2 + i * 2)];
+    const SIGN = [6, ...Array.from({ length: 12 }, (_, i) => 7.5 + i * 1.5), 27, 30];
+    const NAME = k => k === 0 ? 'Groundworks' : k === 13 ? 'Roof and lifts' : k === 14 ? 'Keys' : 'Floor ' + k;
+    const date = t => new Date(2027, Math.floor(t + 1e-6), 1).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }).replace('Sept', 'Sep');
+    const paid = t => PAY.filter(p => p <= t + 1e-6).length, signed = t => SIGN.filter(s => s <= t + 1e-6).length;
+    const sar = n => (n * UNIT).toLocaleString('en-US');
+
+    let t = reduce ? 17.05 : 0, stopped = false, gone = 0, gloom = 0;
+
+    /* ---------- Helpers ---------- */
+    const clamp = v => v < 0 ? 0 : v > 1 ? 1 : v;
+    const ss = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); };
+    const hash = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+    const mix = (a, b, p) => { const c = i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - p) + parseInt(b.slice(i, i + 2), 16) * p); return `rgb(${c(1)},${c(3)},${c(5)})`; };
+
+    /* ---------- Isometric stage ---------- */
+    let W, H, s, U, LH, cx, gy;
+    const P = (x, y, z) => [cx + (x - y) * U, gy + (x + y) * U / 2 - z];
+    const poly = (pts, fill) => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fillStyle = fill; g.fill(); };
+    const seg = (a, b) => { g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); };
+    // A box centred on (x, y) with half-size r, from z0 up to z1. Two front faces and a lid.
+    const box = (x, y, r, z0, z1, [lid, left, right]) => {
+      poly([P(x - r, y + r, z0), P(x + r, y + r, z0), P(x + r, y + r, z1), P(x - r, y + r, z1)], left);
+      poly([P(x + r, y + r, z0), P(x + r, y - r, z0), P(x + r, y - r, z1), P(x + r, y + r, z1)], right);
+      poly([P(x - r, y - r, z1), P(x + r, y - r, z1), P(x + r, y + r, z1), P(x - r, y + r, z1)], lid);
+    };
+    // A panel on a front face. u runs 0..1 along the face, v runs 0..1 up the level.
+    const panel = (side, r, z, u0, u1, v0, v1, fill) => {
+      const q = (u, v) => side ? P(r, r - 2 * r * u, z + v * LH) : P(-r + 2 * r * u, r, z + v * LH);
+      poly([q(u0, v0), q(u1, v0), q(u1, v1), q(u0, v1)], fill);
+    };
+    const MONEY = ['#7FE9C4', '#33BE92', '#0E8A68'], STONE = ['#FFF3EF', '#F4DAD6', '#D9AFB1'];
+
+    function block(x, y, z, a = 1) {
+      g.save(); g.globalAlpha = a;
+      box(x, y, .5, z + 1.5 * s, z + LH - 1 * s, MONEY);
+      // The amount is printed on the face, in the same projection as the block.
+      const o = P(x, y + .5, z + LH * .5);
+      g.transform(1, .5, 0, 1, o[0], o[1]);
+      g.fillStyle = '#063D2F'; g.font = `600 ${LH * .5}px "Hanken Grotesk", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('100,000', 0, 0);
+      g.restore();
+    }
+
+    function tree(x, y, z, r) {
+      const b = P(x, y, z), c = [b[0], b[1] - r * 1.7];
+      g.strokeStyle = '#470D20'; g.lineWidth = Math.max(1, 1.6 * s); seg(b, c);
+      g.fillStyle = '#0B6B51'; g.beginPath(); g.arc(c[0], c[1], r, 0, 7); g.fill();
+      g.fillStyle = '#1E9C77'; g.beginPath(); g.arc(c[0] - r * .25, c[1] - r * .25, r * .66, 0, 7); g.fill();
+    }
+
+    function level(k, a = 1) {
+      const z = k * LH, lit = ss(31, 31.8, t);
+      g.save(); g.globalAlpha = a;
+      if (k === 0) {
+        box(0, 0, .5, z, z + LH, STONE);
+        for (let i = 0; i < 6; i++) for (const sd of [0, 1]) panel(sd, .5, z, .06 + i * .152, .15 + i * .152, .0, .72, !sd && (i === 2 || i === 3) ? '#470D20' : sd ? '#0B6B51' : '#128A68');
+      } else if (k === 14) {
+        box(0, 0, .5, z, z + LH * .18, STONE);
+        tree(-.32, -.3, z + LH * .18, 9 * s); tree(.3, -.34, z + LH * .18, 11 * s); tree(-.36, .1, z + LH * .18, 8 * s);
+        box(-.02, -.05, .2, z + LH * .18, z + LH * .8, [STONE[0], mix('#33BE92', '#FFE2A6', lit), mix('#0E8A68', '#F2BE78', lit)]);
+        tree(-.25, .36, z + LH * .18, 10 * s); tree(.36, .2, z + LH * .18, 9 * s); tree(.12, .4, z + LH * .18, 7 * s);
+      } else {
+        box(0, 0, .47, z, z + LH, ['#FFF3EF', '#1FA57E', '#0E7E60']);
+        const n = 7, home = k === HOME;
+        for (const sd of [0, 1]) for (let i = 0; i < n; i++) {
+          const h = hash(k * 7 + i, sd + 3), u0 = i / n + .012, u1 = (i + 1) / n - .012;
+          const deep = (i + k * 2 + sd * 3) % 5 === 0 && k < 13;
+          let c = deep ? (sd ? '#5E1A2B' : '#7A2A39') : sd ? mix('#0B6B51', '#1A9A76', h) : mix('#27AF87', '#8AE8C8', h);
+          if (lit && h > .38) c = mix(deep ? '#7A2A39' : sd ? '#0E7E60' : '#33BE92', sd ? '#F2BE78' : '#FFE2A6', lit);
+          panel(sd, .47, z, u0, u1, .06, .84, k === 13 ? (sd ? '#C99DA1' : '#EBCBC9') : c);
+          if (deep) panel(sd, .5, z, Math.max(0, u0 - .02), Math.min(1, u1 + .02), .06, .4, home ? (sd ? '#A32411' : '#D9432B') : STONE[sd + 1]);
+        }
+        if (home) for (const sd of [0, 1]) panel(sd, .5, z, 0, 1, .06, .3, sd ? '#A32411' : '#D9432B');
+        box(0, 0, .5, z + LH * .84, z + LH, STONE);
+      }
+      g.restore();
+    }
+
+    // Red-oxide steel for the level being built: columns first, then beams.
+    function frame(k, p) {
+      if (p <= 0) return;
+      const z = k * LH, up = ss(0, .55, p) * LH, r = .47, m = [-r, 0, r];
+      g.save();
+      g.strokeStyle = stopped ? '#8C5A5C' : '#C2301A'; g.lineWidth = Math.max(1.4, 3 * s); g.lineCap = 'round';
+      if (stopped) g.setLineDash([5 * s, 5 * s]);
+      for (const x of m) for (const y of m) seg(P(x, y, z), P(x, y, z + up));
+      const b = ss(.5, 1, p);
+      if (b > 0) for (const v of m) { seg(P(-r, v, z + LH), P(-r + 2 * r * b, v, z + LH)); seg(P(v, -r, z + LH), P(v, -r + 2 * r * b, z + LH)); }
+      g.restore();
+    }
+
+    function flight(k) {
+      const u = (t - SIGN[k]) / FLY; if (u < 0 || u >= 1) return null;
+      const rest = -LH - 9 * s, over = k * LH + 16 * s;
+      return { u, x: 1.32 * (ss(0, .22, u) - ss(.66, .88, u)), z: rest + (over - rest) * ss(.2, .68, u) - 16 * s * ss(.88, 1, u) };
+    }
+
+    function crane(f, base) {
+      const a = 1 - ss(31.15, 31.8, t), rise = ss(1.2, 2.6, t);
+      if (a <= 0 || rise <= 0) return { back() {}, front() {} };
+      const M = [-.57, -.3], z = (base + LH + 74 * s) * rise, hx = f ? f.x : 1, ang = Math.atan2(-M[1], hx - M[0]);
+      const J = d => [M[0] + Math.cos(ang) * d, M[1] + Math.sin(ang) * d];
+      const pen = () => { g.globalAlpha = a; g.strokeStyle = '#470D20'; g.lineWidth = Math.max(1, 1.8 * s); g.lineJoin = 'round'; };
+      return {
+        back() {
+          g.save(); pen(); const w = .045, st = 16 * s;
+          seg(P(M[0] - w, M[1] + w, 0), P(M[0] - w, M[1] + w, z)); seg(P(M[0] + w, M[1] - w, 0), P(M[0] + w, M[1] - w, z));
+          for (let h = 0, i = 0; h < z - 1; h += st, i++) { const q = i % 2 ? w : -w; seg(P(M[0] + q, M[1] - q, h), P(M[0] - q, M[1] + q, Math.min(z, h + st))); }
+          g.restore();
+        },
+        front() {
+          g.save(); pen(); const L = 2.15, C = -.62, d = 11 * s;
+          const lo = v => P(...J(v), z), hi = v => { const p = lo(v); return [p[0], p[1] - d]; }, tip = P(...M, z + 40 * s);
+          seg(lo(C), lo(L)); seg(hi(0), hi(L * .97)); seg(lo(L), hi(L * .97));
+          for (let i = 0; i < 26; i++) { const p = L * .97 * i / 26, q = L * .97 * (i + 1) / 26; i % 2 ? seg(hi(p), lo(q)) : seg(lo(p), hi(q)); }
+          seg(lo(0), tip); g.lineWidth *= .6; seg(tip, hi(L * .62)); seg(tip, lo(C));
+          const w = lo(C); g.fillStyle = '#470D20'; g.fillRect(w[0] - 7 * s, w[1] - 2 * s, 15 * s, 20 * s);
+          const T = lo(Math.hypot(hx - M[0], M[1]));
+          const top = f ? f.z + LH : z - 34 * s, k = P(hx, 0, top + (f ? 15 * s : 0));
+          if (!f || f.u > .16) {
+            seg(T, k);
+            if (f) for (const [x, y] of [[-.4, -.4], [.4, -.4], [.4, .4], [-.4, .4]]) seg(k, P(hx + x, y, top));
+            else { g.beginPath(); g.arc(k[0], k[1] + 4 * s, 4 * s, -1.5, 2.6); g.stroke(); }
+          }
+          g.fillRect(T[0] - 5 * s, T[1] - 2 * s, 10 * s, 5 * s);
+          g.restore();
+        }
+      };
+    }
+
+    /* Strata: slow layered noise, so the ground reads as ground and not as a footer. */
+    function soil() {
+      g.fillStyle = '#470D20'; g.fillRect(0, gy, W, H - gy);
+      g.lineWidth = 1.2;
+      for (let i = 1; i < 13; i++) {
+        const y0 = gy + (H - gy) * i / 12.5; g.strokeStyle = `rgba(255,170,180,${.05 + .06 * hash(i)})`; g.beginPath();
+        for (let x = 0; x <= W + 12; x += 12) g.lineTo(x, y0 + Math.sin(x * .004 + i * 2.1) * 9 + Math.sin(x * .011 + i * 5) * 4);
+        g.stroke();
+      }
+      g.fillStyle = 'rgba(255,170,180,.13)';
+      for (let i = 0; i < W * (H - gy) / 5200; i++) { g.beginPath(); g.ellipse(hash(i, 1) * W, gy + 10 + hash(i, 2) * (H - gy), 1 + hash(i, 3) * 3, 1 + hash(i, 4) * 1.6, hash(i, 5) * 3, 0, 7); g.fill(); }
+    }
+
+    function draw() {
+      if (!W) return;
+      const sky = mix('#F6C1CA', '#D5C5C6', gloom);
+      if (!wide.matches) $('above').style.background = sky;
+      g.fillStyle = sky; g.fillRect(0, 0, W, gy + 1); soil();
+
+      const done = signed(t), out = SIGN.reduce((n, x) => n + ss(x + .15, x + .6, t), 0);
+      const cur = done - 1, f = cur >= 0 ? flight(cur) : null, landed = f ? cur : done;
+      const under = f && f.u < .21;
+
+      // Escrow, lowest block first. New payments slide in from the lower left, and refunds leave the same way.
+      for (let j = N - 1; j >= done; j--) {
+        const p = ss(PAY[j] - IN, PAY[j], t); if (!p && PAY[j] > 0) continue;
+        const q = PAY[j] ? p : 1, back = ss((j - done) * .12, .5 + (j - done) * .12, gone);
+        const a = Math.min(clamp(q * 2.5), 1 - ss(.55, 1, back));
+        if (a > 0) block(0, (1 - q) * 1.7 + back * 1.9, -(j - out + 1) * LH - 9 * s, a);
+      }
+      if (under) block(f.x, 0, f.z);
+
+      const base = Math.min(landed, 14) * LH, jib = crane(f, base);
+      box(0, 0, .64, -9 * s, 0, ['#FFE4E4', '#E9BDC0', '#C98F97']);
+      // The tower as it will be, in dashes.
+      g.save(); g.strokeStyle = 'rgba(71,13,32,.42)'; g.lineWidth = 1.2; g.setLineDash([2, 6]);
+      const top = N * LH, c4 = [[-.5, .5], [.5, .5], [.5, -.5], [-.5, -.5]], from = landed * LH;
+      if (landed < N) { c4.slice(0, 3).forEach(c => seg(P(...c, from), P(...c, top))); c4.forEach((c, i) => seg(P(...c, top), P(...c4[(i + 1) % 4], top))); }
+      g.restore();
+      jib.back();
+      for (let k = 0; k < landed; k++) level(k);
+      if (landed < N) { const sgn = SIGN[landed], len = landed ? 1.35 : 3.6; frame(landed, landed === 14 ? 0 : clamp((t - sgn + len) / (len - .1))); }
+
+      labels(landed, f);
+      if (f && !under) { const m = ss(.9, 1, f.u); block(f.x, 0, f.z, 1 - m); if (m) level(cur, m); }
+      jib.front();
+    }
+
+    function labels(landed, f) {
+      const x = cx + 2.42 * U + 14 * s, narrow = !wide.matches, fs = Math.max(13, Math.min(16, LH * .47));
+      g.textBaseline = 'middle'; g.textAlign = 'left'; g.lineWidth = 1;
+      const row = (k, b, tail, col) => {
+        const y = P(.5, -.5, (k + .5) * LH)[1], a = P(.5, -.5, 0)[0] + 6 * s;
+        g.strokeStyle = 'rgba(71,13,32,.3)'; g.fillStyle = col;
+        if (narrow) {
+          g.font = `700 14px "Hanken Grotesk"`; const lx = Math.min(a + 16, W - 128), ly = Math.min(gy - 34, y + LH * 2.4);   // clear of the jib
+          g.fillText(b, lx, ly); g.font = `500 13px "Hanken Grotesk"`; g.fillText(tail, lx, ly + 17); return;
+        }
+        g.beginPath(); g.moveTo(a, y); g.lineTo(x - 10, y); g.stroke();
+        g.font = `700 ${fs}px "Hanken Grotesk"`; g.fillText(b, x, y); const w = Math.max(g.measureText(b).width + 10, fs * 7.4);
+        g.font = `500 ${fs}px "Hanken Grotesk"`; g.fillText(tail, x + w, y);
+      };
+      if (narrow) {
+        if (stopped) row(landed, 'Works stopped', date(t), '#470D20');
+        else if (!f && landed > 2 && landed < N) row(landed - 1, NAME(landed - 1), 'signed ' + date(SIGN[landed - 1]), '#470D20');
+        return;
+      }
+      for (let k = 0; k < landed; k++) row(k, k === HOME ? 'Your home' : NAME(k), k === HOME ? `floor 9, ${date(SIGN[k])}` : date(SIGN[k]), k === HOME ? '#A32411' : '#470D20');
+      if (landed < N) stopped ? row(landed, 'Works stopped', date(t), '#A32411') : row(landed, NAME(landed), f ? 'being paid' : 'due ' + date(SIGN[landed]), '#A32411');
+    }
+
+    /* ---------- Page state ---------- */
+    const range = $('t'), thumb = $('thumb'), rail = $('rail'), steps = [...$('steps').querySelectorAll('button')];
+    const marks = [...SIGN.map(v => [v, '']), ...[...new Set(PAY)].map(v => [v, 'pay'])].map(([v, c]) => { const i = document.createElement('i'); i.className = c; i.v = v; i.style.left = v / END * 100 + '%'; rail.prepend(i); return i; });
+    steps.forEach((b, i) => b.parentNode.style.left = [0, 6, 15, 24, 32][i] / END * 100 + '%');
+
+    function sync() {
+      const a = signed(t), h = paid(t) - a;
+      $('built').textContent = a ? sar(a) : '0'; $('heldN').textContent = stopped || !h ? '0' : sar(h); $('due').textContent = N - a - h ? sar(N - a - h) : '0';
+      range.value = t; thumb.textContent = date(Math.min(t, SIGN[N - 1]));
+      const w = rail.clientWidth; thumb.style.transform = `translateX(${Math.max(43, Math.min(w - 43, t / END * w))}px)`;
+      marks.forEach(m => m.classList.toggle('on', m.v <= t + 1e-6));
+      let c = 0; [0, 6, 15, 24, 30].forEach((v, i) => { if (t >= v) c = i; });
+      steps.forEach((b, i) => i === c ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
+      range.setAttribute('aria-valuetext', `${date(Math.min(t, SIGN[N - 1]))}. ${a} of 15 levels signed. SAR ${a ? sar(a) : 0} paid out, SAR ${h ? sar(h) : 0} in escrow.`);
+      $('stop').disabled = !h && !stopped;
+      if (!stopped) $('msg').textContent = h ? 'See what happens to your money if the works never finish.' : 'You have the keys, so nothing is left to hold.';
+      draw();
+    }
+
+    /* ---------- Motion ---------- */
+    let raf = 0, playing = false;
+    const face = on => { playing = on; $('play').setAttribute('aria-label', on ? 'Pause the build' : 'Play the build'); $('ico').setAttribute('d', on ? 'M3 2h4v14H3zM11 2h4v14h-4z' : 'M4 1l12 8-12 8z'); };
+    const halt = () => { cancelAnimationFrame(raf); face(false); };
+    function run(to, speed, then) {        // speed in months per second
+      halt(); if (reduce) { t = to; sync(); then && then(); return; }
+      let last; const dir = Math.sign(to - t);
+      const step = n => { last ??= n; t += dir * speed * Math.min(.05, (n - last) / 1000); last = n; const end = dir >= 0 ? t >= to : t <= to; if (end) t = to; sync(); end ? (face(false), then && then()) : raf = requestAnimationFrame(step); };
+      raf = requestAnimationFrame(step);
+    }
+    let sraf = 0;
+    function refund(on) {
+      stopped = on; $('stop').setAttribute('aria-pressed', on); $('stop').textContent = on ? 'Restart the works' : 'Stop the builder';
+      cancelAnimationFrame(sraf);
+      if (on) { const a = signed(t), h = paid(t) - a; $('msg').textContent = `SAR ${sar(h)} comes straight back to you. ${a ? `The ${a === 1 ? 'signed level stands' : a + ' signed levels stand'}, ready for the next builder.` : 'No level was signed, so nothing was paid out.'}`; }
+      if (reduce) { gone = gloom = on ? 1 : 0; sync(); return; }
+      const g0 = gone, m0 = gloom; let z;
+      const step = n => { z ??= n; const p = clamp((n - z) / (on ? 1500 : 700)); gone = g0 + ((on ? 1 : 0) - g0) * p; gloom = m0 + ((on ? 1 : 0) - m0) * clamp(p * 2); draw(); if (p < 1) sraf = requestAnimationFrame(step); };
+      sync(); sraf = requestAnimationFrame(step);
+    }
+    const resume = () => { if (stopped) refund(false); };
+
+    range.addEventListener('input', () => { halt(); resume(); t = +range.value; sync(); });
+    steps.forEach(b => b.addEventListener('click', () => { resume(); const to = +b.dataset.t; run(to, Math.max(4, Math.abs(to - t) / 1.8)); }));
+    $('play').addEventListener('click', () => { if (playing) return halt(); resume(); if (t >= END) t = 0; run(END, 1.35); face(!reduce); });
+    $('stop').addEventListener('click', () => {
+      if (stopped) return refund(false);
+      halt();
+      // A signed level has already been paid for, so a block in the air lands before the works stop.
+      const k = signed(t) - 1; k >= 0 && t < SIGN[k] + FLY ? run(SIGN[k] + FLY + .02, 1.6, () => refund(true)) : refund(true);
+    });
+
+    function layout() {
+      placeLegal();
+      const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+      W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
+      if (wide.matches) {
+        const free = H - $('cal').offsetHeight - 10;
+        s = Math.min(free / 958, W / 1500); cx = W * .59; gy = free - 262 * s;
+        site.style.setProperty('--gy', gy + 'px');
+      } else { s = Math.min(H / 985, W / 560); cx = W < 640 ? W * .385 : W * .45; gy = H - 268 * s; }
+      U = 150 * s; LH = 34 * s; sync();
+    }
+    layout(); new ResizeObserver(layout).observe(site);
+    document.fonts?.ready.then(layout);
+    if (!reduce) { let seen = false; new IntersectionObserver((e, o) => { if (!seen && e[0].isIntersecting) { seen = true; o.disconnect(); setTimeout(() => { if (t === 0 && !playing && !stopped) run(17.05, 5.2); }, 350); } }, { threshold: .15 }).observe(cv); }
+  })();
+  </script>
+</body>
+</html>
