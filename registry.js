@@ -318,5 +318,16 @@ window.EMS_REGISTRY = [
     path: "sections/stats/01-uwar-energy/",
     accent: "#FFC43A",
     summary: "Arabic stats where the words are the charts: شمس, رياح and تخزين stretch across 24 hours and thicken with every megawatt, always adding up to 300."
+  },
+  {
+    id: "section-03",
+    kind: "section",
+    type: "Timeline",
+    title: "Storeyhold",
+    industry: "Real estate",
+    tags: ["Isometric canvas", "Month scrubber", "Escrow ledger", "Stop-the-builder test"],
+    path: "sections/timeline/01-storeyhold-escrow/",
+    accent: "#F6C1CA",
+    summary: "Off-plan escrow as a building: payments wait underground as blocks, and a crane lifts one up only when an engineer signs the floor it pays for."
   }
 ];
