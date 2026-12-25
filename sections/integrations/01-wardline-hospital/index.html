@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wardline · Hospital integrations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Familjen+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../shared/base.css">
+  <style>
+    :root {
+      --ceil: #A9B9EA; --recess: #8A9DD8; --enamel: #FBF8EF; --line: #D9D7CF; --ink: #161C42; --soft: #4A5078;
+      /* one cord colour per sending system */
+      --c0: #F5B82E; --c1: #DE3F2B; --c2: #5A3CC0; --c3: #F27FAE; --c4: #14795F; --c5: #1D2558;
+      --display: "Familjen Grotesk", system-ui, sans-serif;
+      --body: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, sans-serif;
+      --ease: cubic-bezier(.2, .8, .2, 1);
+      --pad: clamp(14px, 4.4vw, 88px);
+    }
+    body { background: var(--ceil); color: var(--ink); font-family: var(--body); }
+    .wl { min-height: 100svh; display: flex; flex-direction: column; padding: clamp(18px, 3.2vh, 40px) var(--pad) clamp(16px, 2.6vh, 28px); max-width: 2200px; margin: 0 auto; }
+    :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+    .brand { display: inline-flex; align-items: center; gap: 10px; font: 700 21px/1 var(--display); letter-spacing: -.01em; }
+    .brand svg { width: 34px; height: 24px; }
+    .head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 27%); gap: 16px 56px; align-items: end; margin-top: clamp(12px, 3vh, 38px); }
+    h2 { margin: 0; font: 700 clamp(38px, min(5.3vw, 9.8vh), 112px)/.98 var(--display); letter-spacing: -.035em; }
+    h2 span { display: block; }
+    .word { display: inline-block !important; }
+    .head p { margin: 0 0 18px; font-size: clamp(16px, 1.08vw, 20px); line-height: 1.5; text-wrap: pretty; }
+    .all { height: 48px; padding: 0 22px; border: 0; border-radius: 8px; background: var(--ink); color: var(--enamel); font: 600 17px/1 var(--body); transition: background .2s; }
+    .all:hover { background: #2A3372; } .all:active { transform: translateY(1px); }
+
+    /* ---------- The board: two enamel rails with a recess the cords hang in ---------- */
+    .board { position: relative; flex: 1 1 auto; display: grid; grid-template-rows: auto minmax(170px, 1fr) auto; margin-top: clamp(16px, 3.2vh, 40px); border-radius: 14px; background: var(--recess) radial-gradient(circle, rgba(22, 28, 66, .2) 1.6px, transparent 2px) 50% 0 / 22px 22px; user-select: none; -webkit-user-select: none; }
+    .rail { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); background: var(--enamel); }
+    .send { border-radius: 14px 14px 0 0; box-shadow: 0 10px 18px -8px rgba(22, 28, 66, .5); }
+    .recv { border-radius: 0 0 14px 14px; box-shadow: 0 -1px 0 #fff, 0 14px 30px -18px rgba(22, 28, 66, .6); }
+    .rail > li + li { border-left: 1px solid var(--line); }
+    .send .mod { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 8px; padding: clamp(10px, 1.7vh, 18px) 0 clamp(9px, 1.4vh, 14px); }
+    h3 { margin: 0; padding-left: 16px; font: 700 clamp(17px, 1.15vw, 23px)/1.15 var(--display); letter-spacing: -.01em; }
+    .fmt { padding-right: 16px; font-size: 13px; color: var(--soft); white-space: nowrap; }
+    .outs { grid-column: 1 / -1; align-self: end; display: grid; grid-template-columns: 1fr 1fr; margin-top: clamp(8px, 1.4vh, 16px); }
+    .out { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 0; border: 0; background: none; text-align: center; touch-action: none; cursor: grab; }
+    .t { display: block; font-size: 15px; line-height: 1.25; }
+    .t b { display: block; font-weight: 600; }
+    .t i { display: block; font-style: normal; font-size: 14px; color: #B02A18; }
+    .out.on .t i { color: #0E5F4A; }
+    .jack { display: block; flex: none; width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle, #0D1130 0 5.5px, #6F7690 6px 7px, #E9EBF2 7.5px 10px, var(--cord, #AEB4C8) 10.5px 13px, transparent 13.6px); }
+    .send .jack { filter: drop-shadow(0 0 .6px rgba(22, 28, 66, .8)); }
+
+    .in { width: 100%; height: 100%; border: 0; text-align: left; padding: clamp(9px, 1.4vh, 14px) 0 clamp(12px, 1.9vh, 20px); background: none; transition: background .2s, opacity .2s; border-radius: inherit; }
+    .recv > li:first-child .in { border-radius: 0 0 0 14px; } .recv > li:last-child .in { border-radius: 0 0 14px 0; }
+    .jacks { display: grid; grid-template-columns: repeat(3, 1fr); justify-items: center; padding: 0 12%; }
+    .in .t { padding: clamp(8px, 1.3vh, 14px) 16px 0; }
+    .in .t b { font: 700 clamp(17px, 1.15vw, 23px)/1.2 var(--display); letter-spacing: -.01em; }
+    .in .t i { color: var(--soft); min-height: 1.25em; margin-top: 2px; }
+    .in.got .t i { color: var(--ink); }
+    .in.hit .t i { animation: hit .5s var(--ease); }
+    @keyframes hit { from { opacity: 0; transform: translateY(-6px); } }
+    .board.held .in { opacity: .42; }
+    .board.held .in.lit { opacity: 1; background: #FFE39A; cursor: pointer; }
+    .board.held .in.lit.near { background: #FFD056; }
+
+    #ropes { position: absolute; left: 0; top: 0; pointer-events: none; max-width: none; z-index: 3; }
+    .grab { position: absolute; left: 0; top: 0; width: 46px; height: 46px; margin: -23px; z-index: 4; border-radius: 50%; touch-action: none; cursor: grab; }
+    .board.held, .board.held * { cursor: grabbing; }
+    .board.held .grab { pointer-events: none; }
+
+    .say { margin: clamp(12px, 2.2vh, 26px) 0 0; min-height: 1.4em; font-size: clamp(17px, 1.25vw, 23px); line-height: 1.4; text-wrap: pretty; }
+    .say b { font-weight: 700; }
+    .legal { margin: 6px 0 0; padding-left: calc(172px - var(--pad)); min-height: 30px; display: flex; align-items: center; font-size: 14px; color: #2B3260; }
+    html:not(.js) :is(.all, #ropes, .say) { display: none; }
+
+    @media (max-width: 1500px) { .t { font-size: 14px; } }
+    @media (max-width: 1240px) { .fmt { display: none; } .in .t i { min-height: 2.5em; } .say { min-height: 2.8em; } }
+
+    /* ---------- Narrow: rails stand upright, cords cross between them ---------- */
+    @media (max-width: 1080px) {
+      .wl { min-height: 0; }
+      .head { grid-template-columns: minmax(0, 1fr); }
+      h2 { font-size: clamp(37px, 10.6vw, 76px); }
+      .head p { max-width: 56ch; margin-bottom: 14px; }
+      .say { order: 2; position: sticky; top: 0; z-index: 6; margin: 10px calc(var(--pad) * -1) 0; padding: 8px var(--pad); min-height: calc(5.6em + 16px); display: flex; flex-direction: column; justify-content: center; background: var(--ceil); font-size: 16px; }
+      .board { order: 3; flex: none; margin-top: 4px; grid-template: auto / minmax(0, 1fr) clamp(76px, 24vw, 240px) minmax(0, 1fr); }
+      .rail { grid-template: repeat(6, minmax(112px, 1fr)) / minmax(0, 1fr); }
+      .send { border-radius: 12px 0 0 12px; box-shadow: 8px 0 14px -8px rgba(22, 28, 66, .5); }
+      .recv { grid-column: 3; border-radius: 0 12px 12px 0; box-shadow: none; }
+      .rail > li + li { border-left: 0; border-top: 1px solid var(--line); }
+      .send .mod { display: flex; flex-direction: column; align-items: stretch; padding: 9px 0 4px; }
+      h3 { padding-left: 10px; font-size: 16px; }
+      .outs { flex: 1; align-self: stretch; grid-template-columns: 1fr; margin-top: 2px; }
+      .out { flex-direction: row; text-align: left; padding: 3px 0 3px 10px; min-height: 68px; gap: 4px; }
+      .out .t, .out .t i { font-size: 14px; line-height: 1.15; }
+      .in, .recv > li:first-child .in, .recv > li:last-child .in { display: flex; align-items: center; padding: 6px 0; border-radius: 0; }
+      .jacks { flex: none; grid-template-columns: 1fr; gap: 5px; padding: 0 0 0 7px; }
+      .in .t { padding: 0 8px; }
+      .in .t b { font-size: 16px; }
+      .in .t i { font-size: 14px; line-height: 1.2; }
+      .legal { order: 4; padding: 0 0 48px; margin-top: 12px; }
+    }
+  </style>
+  <script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+  <section class="wl" aria-labelledby="title">
+    <span class="brand">
+      <svg viewBox="0 0 34 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><circle cx="6" cy="6" r="3.6"/><circle cx="28" cy="6" r="3.6"/><path d="M6 10.500c0 14 22 14 22 0"/></svg>
+      Wardline
+    </span>
+
+    <div class="head">
+      <h2 id="title"><span><span class="word" id="word">Twelve</span> <span class="word" id="l1">handoffs</span></span><span id="l2">still travel by hand.</span></h2>
+      <div>
+        <p>Wardline joins the systems your hospital already runs. Pick up a loose cord and plug it in where the information is needed.</p>
+        <button type="button" class="all" id="all">Patch the rest</button>
+      </div>
+    </div>
+
+    <div class="board" id="board">
+      <ul class="rail send" aria-label="Systems that send">
+        <li class="mod" style="--cord:var(--c0)">
+          <h3>Admissions</h3><span class="fmt">HL7 v2</span>
+          <div class="outs">
+            <button type="button" class="out" data-out="new" data-c="0" data-hand="walked over"><span class="t"><b>New arrival</b><i>walked over</i></span><span class="jack"></span></button>
+            <button type="button" class="out" data-out="allergy" data-c="0" data-hand="typed again"><span class="t"><b>Allergies</b><i>typed again</i></span><span class="jack"></span></button>
+          </div>
+        </li>
+        <li class="mod" style="--cord:var(--c1)">
+          <h3>Laboratory</h3><span class="fmt">HL7 v2</span>
+          <div class="outs">
+            <button type="button" class="out" data-out="results" data-c="1" data-hand="printed"><span class="t"><b>Results</b><i>printed</i></span><span class="jack"></span></button>
+            <button type="button" class="out" data-out="critical" data-c="1" data-hand="phoned"><span class="t"><b>Critical values</b><i>phoned</i></span><span class="jack"></span></button>
+          </div>
+        </li>
+        <li class="mod" style="--cord:var(--c2)">
+          <h3>Imaging</h3><span class="fmt">DICOM</span>
+          <div class="outs">
+            <button type="button" class="out" data-out="scan" data-c="2" data-hand="faxed"><span class="t"><b>Scan reports</b><i>faxed</i></span><span class="jack"></span></button>
+            <button type="button" class="out" data-out="urgent" data-c="2" data-hand="phoned"><span class="t"><b>Red flags</b><i>phoned</i></span><span class="jack"></span></button>
+          </div>
+        </li>
+        <li class="mod" style="--cord:var(--c3)">
+          <h3>Theatre</h3><span class="fmt">HL7 v2</span>
+          <div class="outs">
+            <button type="button" class="out" data-out="list" data-c="3" data-hand="printed"><span class="t"><b>Surgical list</b><i>printed</i></span><span class="jack"></span></button>
+            <button type="button" class="out" data-out="opnote" data-c="3" data-hand="typed again"><span class="t"><b>Operation note</b><i>typed again</i></span><span class="jack"></span></button>
+          </div>
+        </li>
+        <li class="mod" style="--cord:var(--c4)">
+          <h3>Monitors</h3><span class="fmt">IEEE 11073</span>
+          <div class="outs">
+            <button type="button" class="out" data-out="vitals" data-c="4" data-hand="handwritten"><span class="t"><b>Vital signs</b><i>handwritten</i></span><span class="jack"></span></button>
+            <button type="button" class="out" data-out="alarm" data-c="4" data-hand="called out"><span class="t"><b>Alarms</b><i>called out</i></span><span class="jack"></span></button>
+          </div>
+        </li>
+        <li class="mod" style="--cord:var(--c5)">
+          <h3>Doctors’ orders</h3><span class="fmt">FHIR R4</span>
+          <div class="outs">
+            <button type="button" class="out" data-out="rx" data-c="5" data-hand="typed again"><span class="t"><b>Prescriptions</b><i>typed again</i></span><span class="jack"></span></button>
+            <button type="button" class="out" data-out="discharge" data-c="5" data-hand="phoned"><span class="t"><b>Discharge</b><i>phoned</i></span><span class="jack"></span></button>
+          </div>
+        </li>
+      </ul>
+      <div class="gap" id="gap"></div>
+      <ul class="rail recv" aria-label="Systems that receive">
+        <li><button type="button" class="mod in" data-in="bed"><span class="jacks"><span class="jack"></span><span class="jack"></span><span class="jack"></span></span><span class="t"><b>Bed board</b><i>Nothing received yet</i></span></button></li>
+        <li><button type="button" class="mod in" data-in="ward"><span class="jacks"><span class="jack"></span><span class="jack"></span><span class="jack"></span></span><span class="t"><b>Ward chart</b><i>Nothing received yet</i></span></button></li>
+        <li><button type="button" class="mod in" data-in="blood"><span class="jacks"><span class="jack"></span><span class="jack"></span><span class="jack"></span></span><span class="t"><b>Blood bank</b><i>Nothing received yet</i></span></button></li>
+        <li><button type="button" class="mod in" data-in="pharm"><span class="jacks"><span class="jack"></span><span class="jack"></span><span class="jack"></span></span><span class="t"><b>Pharmacy</b><i>Nothing received yet</i></span></button></li>
+        <li><button type="button" class="mod in" data-in="claims"><span class="jacks"><span class="jack"></span><span class="jack"></span><span class="jack"></span></span><span class="t"><b>Insurer</b><i>Nothing received yet</i></span></button></li>
+        <li><button type="button" class="mod in" data-in="gp"><span class="jacks"><span class="jack"></span><span class="jack"></span><span class="jack"></span></span><span class="t"><b>Family doctor</b><i>Nothing received yet</i></span></button></li>
+      </ul>
+      <canvas id="ropes" aria-hidden="true"></canvas>
+    </div>
+
+    <p class="say" id="say" aria-live="polite"><span>Pick up a loose cord. The systems that can use it will light up.</span></p>
+    <p class="legal">Example messages from one invented admission. Wardline is a fictional brand.</p>
+  </section>
+
+  <a class="ems-back" href="../../../">← EMS Showcase</a>
+
+  <script>
+  (() => {
+    // output → where it is useful: [receiver, what arrives there, what changes for people]
+    const LINKS = {
+      new: [['bed', 'Bed 14 held, 10:42', 'Bed 14 is held before the porter leaves the front desk.'],
+            ['claims', 'Cover confirmed', 'Cover is confirmed while the patient is still at the desk.']],
+      allergy: [['pharm', 'Allergy: penicillin', 'A penicillin allergy stops the wrong order before it is dispensed.'],
+                ['ward', 'Allergy: penicillin', 'The allergy is on the chart before the first nurse asks about it.']],
+      results: [['ward', 'Blood count is back', 'Blood results open on the ward as soon as the lab signs them.'],
+                ['gp', 'Blood results, signed', 'The family doctor sees the same results the ward did.']],
+      critical: [['ward', 'Potassium 6.1, flagged', 'A potassium of 6.1 reaches the nurse’s screen, not a phone that nobody picks up.'],
+                 ['pharm', 'Potassium 6.1, hold', 'A potassium of 6.1 puts the potassium supplement on hold for review.']],
+      scan: [['gp', 'Chest X-ray report', 'The report reaches the family doctor without a fax machine.'],
+             ['ward', 'Chest X-ray report', 'The written report opens beside the scan on the ward.']],
+      urgent: [['blood', 'Two units on standby', 'A suspected bleed on the scan puts two units on standby.'],
+               ['ward', 'Suspected bleed on CT', 'The ward sees the finding while the patient is still in the scanner room.']],
+      list: [['blood', 'Two units matched, 14:00', 'Units are matched as soon as the 14:00 operation is confirmed.'],
+             ['bed', 'Recovery bed for 16:30', 'A recovery bed is booked at the same moment as the operation.']],
+      opnote: [['claims', 'Procedure coded', 'The claim is coded from the surgeon’s own note, not from memory.'],
+               ['ward', 'Drain out on day two', 'The surgeon’s instructions are on the ward before the patient is.']],
+      vitals: [['ward', 'Pulse 88, 98% oxygen', 'Readings chart themselves, so nobody copies them from a glove.'],
+               ['bed', 'Stable, can step down', 'A steady patient is offered a general bed, and a critical one opens up.']],
+      alarm: [['bed', 'Bed 14 needs high care', 'A worsening patient moves to the top of the list for a high-care bed.'],
+              ['ward', 'Oxygen at 89%, bed 14', 'The alarm finds the nurse, even three rooms away.']],
+      rx: [['pharm', 'Amoxicillin replaced', 'The prescription arrives as written, so nobody has to read handwriting.'],
+           ['claims', 'Medicines approved', 'Approval is requested as the doctor prescribes, not at the exit.']],
+      discharge: [['gp', 'Home today, summary in', 'The family doctor has the summary before the patient is home.'],
+                  ['bed', 'Bed 14 free at noon', 'Housekeeping knows bed 14 is free before the lift doors close.'],
+                  ['pharm', 'Medicines to take home', 'Take-home medicines are packed before the patient asks for them.']]
+    };
+    const START = { new: 'bed', results: 'ward', rx: 'pharm', list: 'blood', opnote: 'claims' };
+    const WORDS = ['Nothing', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
+    const PER_IN = 3, SEG = 22;
+    const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const narrow = matchMedia('(max-width: 1080px)');
+    const board = $('#board'), cv = $('#ropes'), g = cv.getContext('2d'), say = $('#say'), all = $('#all');
+    const css = getComputedStyle(document.documentElement);
+
+    const ins = $$('.in').map(el => ({ el, id: el.dataset.in, name: el.querySelector('b').textContent, jacks: [...el.querySelectorAll('.jack')], slots: Array(PER_IN).fill(null) }));
+    const inById = Object.fromEntries(ins.map(i => [i.id, i]));
+    const cords = $$('.out').map((el, n) => {
+      const grab = document.createElement('div');
+      grab.className = 'grab';
+      board.append(grab);
+      return { el, n, grab, id: el.dataset.out, name: el.querySelector('b').textContent, from: el.closest('.mod').querySelector('h3').textContent,
+        color: css.getPropertyValue('--c' + el.dataset.c).trim(), jack: el.querySelector('.jack'),
+        state: 'loose', to: null, slot: -1, p: null, ang: Math.PI / 2, tip: { x: 0, y: 0 }, A: { x: 0, y: 0 }, L: 0, bead: -1, wait: 1 + n * .37 };
+    });
+
+    /* ---------- Geometry ---------- */
+    let W, H, mx, dpr, dir, plug, thick, gapBox, still = 0;
+    const centre = el => { const b = board.getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: r.left - b.left + r.width / 2, y: r.top - b.top + r.height / 2 }; };
+    function measure() {
+      const b = board.getBoundingClientRect(), s = $('.send').getBoundingClientRect(), r = $('.recv').getBoundingClientRect();
+      W = b.width; H = b.height; dpr = Math.min(devicePixelRatio || 1, 2);
+      mx = Math.max(0, Math.min(40, b.left, document.documentElement.clientWidth - b.right));
+      // the canvas is a little larger than the board so a held cord is never cut off
+      cv.width = (W + mx * 2) * dpr; cv.height = (H + 160) * dpr;
+      cv.style.width = W + mx * 2 + 'px'; cv.style.height = H + 160 + 'px';
+      cv.style.transform = `translate(${-mx}px,-120px)`;
+      const v = narrow.matches;
+      dir = v ? { x: 1, y: 0, a: 0 } : { x: 0, y: 1, a: Math.PI / 2 };
+      gapBox = v ? { l: s.right - b.left, r: r.left - b.left, t: 0, b: H, span: r.left - s.right }
+                 : { l: 0, r: W, t: s.bottom - b.top, b: r.top - b.top, span: r.top - s.bottom };
+      thick = v ? 6 : Math.max(8, Math.min(11, W / 165));
+      plug = v ? 25 : Math.max(28, Math.min(40, gapBox.span * .13));
+      for (const c of cords) {
+        c.J = centre(c.jack);
+        c.A = { x: c.J.x + dir.x * plug, y: c.J.y + dir.y * plug };
+        if (c.to) Object.assign(c.tip, centre(inById[c.to].jacks[c.slot]));
+        if (!c.p) {
+          c.p = Array.from({ length: SEG }, (_, i) => { const x = c.A.x + (v ? 0 : Math.sin(c.n * 2) * i), y = c.A.y + i * 3; return { x, y, ox: x, oy: y }; });
+        }
+      }
+      still = 0;
+    }
+    // Loose cords differ a little in length so the row does not look stamped.
+    const looseLen = c => narrow.matches ? 15 + (c.n % 3) * 3 : gapBox.span * (.2 + ((c.n * 7) % 5) * .05);
+
+    /* ---------- Rope physics (Verlet) ---------- */
+    function step(dt) {
+      let moved = 0;
+      const v = narrow.matches;
+      for (const c of cords) {
+        const p = c.p, end = p[SEG - 1], free = c.state === 'loose';
+        let bx, by;
+        if (!free) {
+          // a seated plug leans a little towards its cord
+          const lean = v || c.state === 'held' ? 0 : Math.max(-.42, Math.min(.42, (c.tip.x - c.A.x) / gapBox.span * -.3));
+          const aim = dir.a + lean, da = Math.atan2(Math.sin(aim - c.ang), Math.cos(aim - c.ang));
+          c.ang += da * Math.min(1, dt * 16);
+          bx = c.tip.x - Math.cos(c.ang) * plug; by = c.tip.y - Math.sin(c.ang) * plug;
+        }
+        const D = free ? 0 : Math.hypot(bx - c.A.x, by - c.A.y);
+        const want = free ? looseLen(c) : (v ? D * 1.05 + gapBox.span * .2
+          // upright cords hang almost taut, slanted ones get room to sag
+          : D * 1.001 + Math.min(1, Math.abs(bx - c.A.x) / gapBox.span) * (D * .012 + gapBox.span * (.015 + (c.n % 4) * .012)));
+        c.L += (want - c.L) * Math.min(1, dt * (free ? 7 : 14));
+        const rest = c.L / (SEG - 1), grav = 2600 * dt * dt, damp = Math.pow(.13, dt);
+        for (let i = 1; i < SEG; i++) {
+          const q = p[i], vx = (q.x - q.ox) * damp, vy = (q.y - q.oy) * damp;
+          q.ox = q.x; q.oy = q.y; q.x += vx; q.y += vy + grav;
+          moved = Math.max(moved, Math.abs(vx) + Math.abs(vy));
+        }
+        for (let k = 0; k < 16; k++) {
+          p[0].x = c.A.x; p[0].y = c.A.y;
+          if (!free) { end.x = bx; end.y = by; }
+          for (let i = 0; i < SEG - 1; i++) {
+            const a = p[i], b = p[i + 1];
+            let dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .001;
+            const f = (d - rest) / d / 2; dx *= f; dy *= f;
+            const wa = i === 0 ? 0 : (i === SEG - 2 && !free) ? 2 : 1;
+            const wb = i === SEG - 2 && !free ? 0 : i === 0 ? 2 : 1;
+            a.x += dx * wa; a.y += dy * wa; b.x -= dx * wb; b.y -= dy * wb;
+          }
+          // cords come to rest on the edge of the lower rail, never over its labels
+          if (c.state !== 'held') for (let i = 1; i < SEG; i++) {
+            const q = p[i], lo = gapBox.b - thick * .6;
+            if (q.y > lo) { q.y = lo; q.ox += (q.x - q.ox) * .3; }
+            if (v) q.x = Math.max(gapBox.l + 3, Math.min(gapBox.r - 3, q.x));
+          }
+        }
+        if (free) {
+          const a = p[SEG - 4]; c.ang = Math.atan2(end.y - a.y, end.x - a.x);
+          c.tip.x = end.x + Math.cos(c.ang) * plug; c.tip.y = end.y + Math.sin(c.ang) * plug;
+        }
+      }
+      return moved;
+    }
+    const settle = () => { for (let i = 0; i < 500; i++) step(1 / 120); draw(); };
+
+    /* ---------- Drawing ---------- */
+    function trace(p) {
+      g.beginPath(); g.moveTo(p[0].x, p[0].y);
+      for (let i = 1; i < SEG - 1; i++) g.quadraticCurveTo(p[i].x, p[i].y, (p[i].x + p[i + 1].x) / 2, (p[i].y + p[i + 1].y) / 2);
+      g.lineTo(p[SEG - 1].x, p[SEG - 1].y);
+    }
+    const mix = (hex, to, k) => { const n = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), a = n(hex), b = n(to); return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * k))})`; };
+    for (const c of cords) { c.dark = mix(c.color, '#0D1130', .42); c.light = mix(c.color, '#FFFFFF', .5); }
+
+    // Drawn along +x with the metal tip at the origin.
+    function drawPlug(x, y, a, c, bare) {
+      const w = thick * 1.75;
+      g.save(); g.translate(x, y); g.rotate(a);
+      if (bare) {
+        g.fillStyle = '#5E6584'; g.fillRect(-plug * .42, -w * .22, plug * .42, w * .44);
+        g.fillStyle = '#E9EBF2'; g.fillRect(-plug * .42, -w * .22, plug * .36, w * .2);
+        g.fillStyle = '#5E6584'; g.fillRect(-plug * .16, -w * .3, plug * .06, w * .6);
+      }
+      const s = bare ? -plug * .4 : 0, len = plug * (bare ? .74 : 1.12);
+      g.fillStyle = '#161C42'; g.beginPath(); g.roundRect(s - len, -w / 2, len, w, [w * .28, w * .2, w * .2, w * .28]); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.24)'; g.beginPath(); g.roundRect(s - len + 3, -w * .34, len - 6, w * .16, 2); g.fill();
+      g.fillStyle = c.el.dataset.c === '5' ? '#FBF8EF' : c.color; g.fillRect(s - len * .74, -w / 2, len * .2, w);
+      g.restore();
+    }
+    function draw() {
+      g.setTransform(dpr, 0, 0, dpr, mx * dpr, 120 * dpr);
+      g.clearRect(-mx, -120, W + mx * 2, H + 160);
+      g.lineCap = g.lineJoin = 'round';
+      const order = [...cords].sort((a, b) => (a.state === 'held') - (b.state === 'held'));
+      g.save(); g.strokeStyle = 'rgba(22,28,66,.24)'; g.lineWidth = thick;
+      for (const c of order) { const k = c.state === 'held' ? 2 : 1; g.save(); g.translate(thick * .5 * k, thick * .85 * k); trace(c.p); g.stroke(); g.restore(); }
+      g.restore();
+      for (const c of order) {
+        trace(c.p); g.strokeStyle = c.dark; g.lineWidth = thick; g.stroke();
+        g.strokeStyle = c.color; g.lineWidth = thick * .74; g.stroke();
+        g.save(); g.translate(-thick * .13, -thick * .13); trace(c.p); g.strokeStyle = c.light; g.lineWidth = thick * .16; g.stroke(); g.restore();
+        if (c.bead >= 0 && c.bead <= 1) {
+          for (let k = 6; k >= 0; k--) {
+            const f = Math.max(0, c.bead - k * .012) * (SEG - 1), i = Math.min(SEG - 2, f | 0), u = f - i;
+            const x = c.p[i].x + (c.p[i + 1].x - c.p[i].x) * u, y = c.p[i].y + (c.p[i + 1].y - c.p[i].y) * u;
+            g.beginPath(); g.arc(x, y, thick * (.78 - k * .07), 0, 7);
+            g.fillStyle = k ? `rgba(255,255,255,${.5 - k * .06})` : '#fff'; g.fill();
+            if (!k) { g.strokeStyle = '#161C42'; g.lineWidth = 1.5; g.stroke(); }
+          }
+        }
+        drawPlug(c.J.x, c.J.y, dir.a + Math.PI, c, false);
+        drawPlug(c.tip.x, c.tip.y, c.ang, c, c.state !== 'in');
+        const m = c.state === 'in' ? .3 : .55;
+        c.grab.style.transform = `translate(${c.tip.x - Math.cos(c.ang) * plug * m}px,${c.tip.y - Math.sin(c.ang) * plug * m}px)`;
+      }
+    }
+
+    /* ---------- State and words ---------- */
+    const linkOf = (c, id) => LINKS[c.id].find(l => l[0] === id);
+    const room = i => i.slots.includes(null);
+    function tell(head, body) { say.innerHTML = ''; const s = document.createElement('span'); if (head) { const b = document.createElement('b'); b.textContent = head + ' '; s.append(b); } s.append(body); say.append(s); }
+    let shown = 12;
+    function count() {
+      const n = cords.filter(c => !c.to).length;
+      all.textContent = n ? 'Patch the rest' : 'Pull every cord';
+      if (n === shown) return;
+      const w = $('#word'), up = n < shown ? 1 : -1;
+      shown = n;
+      w.textContent = WORDS[n];
+      $('#l1').textContent = n === 0 ? '' : n === 1 ? 'handoff' : 'handoffs';
+      $('#l2').textContent = n === 0 ? 'travels by hand.' : n === 1 ? 'still travels by hand.' : 'still travel by hand.';
+      if (!reduce) w.animate([{ transform: `translateY(${up * .28}em)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    }
+    function label(c) {
+      c.el.classList.toggle('on', !!c.to);
+      c.el.querySelector('i').textContent = c.to ? 'to ' + inById[c.to].name : c.el.dataset.hand;
+      c.el.setAttribute('aria-label', `${c.name} from ${c.from}, ${c.to ? 'connected to ' + inById[c.to].name : c.el.dataset.hand + ', not connected'}. Pick up cord.`);
+      for (const i of ins) i.el.setAttribute('aria-label', `${i.name}, ${i.slots.filter(Boolean).length} of ${PER_IN} sockets used`);
+    }
+    function deliver(c) {
+      const i = inById[c.to], el = i.el;
+      el.querySelector('i').textContent = linkOf(c, c.to)[1];
+      el.classList.add('got'); el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit');
+    }
+    function unplug(c) {
+      if (!c.to) return;
+      const i = inById[c.to];
+      i.slots[c.slot] = null; c.to = null; c.slot = -1; c.bead = -1;
+      if (!i.slots.some(Boolean)) { i.el.classList.remove('got'); i.el.querySelector('i').textContent = 'Nothing received yet'; }
+    }
+    function drop(c) { c.state = 'loose'; label(c); count(); still = 0; if (reduce) settle(); }
+
+    function plugIn(c, id, quiet, near) {
+      const i = inById[id], open = i.slots.map((s, k) => s ? -1 : k).filter(k => k >= 0);
+      const ref = near || c.J, along = narrow.matches ? 'y' : 'x';
+      // the open socket nearest to the hand, so cords cross as little as possible
+      const slot = open.sort((a, b) => Math.abs(centre(i.jacks[a])[along] - ref[along]) - Math.abs(centre(i.jacks[b])[along] - ref[along]))[0];
+      i.slots[slot] = c; c.to = id; c.slot = slot; c.state = 'fly';
+      label(c); count(); still = 0;
+      if (!quiet) tell(`${c.name} to ${i.name}.`, linkOf(c, id)[2]);
+      const from = { ...c.tip }, T = centre(i.jacks[slot]), d = Math.hypot(T.x - from.x, T.y - from.y);
+      const land = () => { Object.assign(c.tip, T); c.state = 'in'; c.wait = .12; };
+      if (reduce) { land(); deliver(c); settle(); return; }
+      const ms = Math.min(620, 90 + d * 1.1), t0 = performance.now();
+      c.fly = now => {
+        Object.assign(T, centre(i.jacks[slot]));   // the board may have been resized mid-flight
+        const u = Math.min(1, (now - t0) / ms), e = u < .5 ? 2 * u * u : 1 - (2 - 2 * u) ** 2 / 2;
+        const lift = Math.sin(u * Math.PI) * Math.min(60, d * .16);
+        c.tip.x = from.x + (T.x - from.x) * e - dir.x * lift; c.tip.y = from.y + (T.y - from.y) * e - dir.y * lift;
+        if (u === 1) { c.fly = null; land(); }
+      };
+    }
+
+    // Finds a home for every loose cord without moving the ones already placed.
+    function plan(list) {
+      const free = Object.fromEntries(ins.map(i => [i.id, i.slots.filter(s => !s).length])), pick = [];
+      const go = k => {
+        if (k === list.length) return true;
+        for (const [id] of LINKS[list[k].id]) if (free[id]) { free[id]--; pick[k] = id; if (go(k + 1)) return true; free[id]++; }
+        return false;
+      };
+      return go(0) ? pick : null;
+    }
+
+    /* ---------- Hands ---------- */
+    let held = null, down = null, timers = [];
+    function lift(c, at) {
+      if (held) release();
+      timers.forEach(clearTimeout); timers = [];
+      if (c.fly) c.fly = null;
+      unplug(c);
+      c.state = 'held'; held = c; still = 0;
+      if (at) Object.assign(c.tip, at);
+      label(c); count();
+      board.classList.add('held');
+      const ok = ins.filter(i => linkOf(c, i.id) && room(i));
+      for (const i of ins) i.el.classList.toggle('lit', ok.includes(i));
+      tell(`${c.name}, ${c.el.dataset.hand}.`, ok.length ? `Plug it into ${ok.map(i => i.name).join(' or ')}.` : 'Every system that can use this is full. Unplug another cord first.');
+    }
+    function clearHands() { held = null; board.classList.remove('held'); for (const i of ins) i.el.classList.remove('lit', 'near'); }
+    function release(why) {
+      const c = held; clearHands(); drop(c);
+      if (why) tell('', why);
+    }
+    function tryPlug(i, at) {
+      const c = held;
+      if (!linkOf(c, i.id)) return release(`${i.name} has no use for ${c.name.toLowerCase()}, so the cord dropped.`);
+      if (!room(i)) return release(`${i.name} has no socket free. Unplug a cord there first.`);
+      clearHands(); plugIn(c, i.id, false, at);
+    }
+    const at = e => { const b = board.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
+    const under = e => ins.find(i => { const r = i.el.getBoundingClientRect(), m = 26; return e.clientX > r.left - (narrow.matches ? m : 0) && e.clientX < r.right + 1 && e.clientY > r.top - (narrow.matches ? 0 : m) && e.clientY < r.bottom + 1; });
+
+    for (const c of cords) for (const el of [c.el, c.grab]) {
+      el.addEventListener('pointerdown', e => {
+        if (e.button || !e.isPrimary) return;
+        if (held) return;
+        e.preventDefault();
+        down = { x: e.clientX, y: e.clientY, t: performance.now(), moved: false };
+        lift(c, el === c.grab ? null : { x: c.J.x + dir.x * plug * 2.4, y: c.J.y + dir.y * plug * 2.4 });
+        el === c.grab ? Object.assign(c.tip, at(e)) : 0;
+      });
+    }
+    addEventListener('pointermove', e => {
+      const m = at(e);
+      if (held) {
+        if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) down.moved = true;
+        if (!down || down.moved) {
+          held.tip.x = Math.max(-20, Math.min(W + 20, m.x)); held.tip.y = Math.max(-90, Math.min(H + 20, m.y));
+        }
+        const u = under(e);
+        for (const i of ins) i.el.classList.toggle('near', i === u);
+        still = 0;
+      } else if (!reduce && e.pointerType === 'mouse' && m.x > 0 && m.x < W && m.y > gapBox.t && m.y < gapBox.b) {
+        // a passing hand nudges the cords
+        const fx = Math.max(-14, Math.min(14, e.movementX)) * .12;
+        for (const c of cords) for (const q of c.p) { const d = Math.hypot(q.x - m.x, q.y - m.y); if (d < 34) { q.ox -= fx * (1 - d / 34); still = 0; } }
+      }
+    });
+    addEventListener('pointerup', e => {
+      if (!held || !down) return;
+      const d = down; down = null;
+      if (!d.moved) return;               // a tap: the cord stays in hand until the next tap
+      ignoreClick = performance.now();
+      const u = under(e);
+      u ? tryPlug(u, at(e)) : release('Cord dropped. That handoff is back to being done by hand.');
+    });
+    addEventListener('pointercancel', () => { down = null; if (held) release(); });
+    let ignoreClick = 0;
+    addEventListener('click', e => {
+      if (performance.now() - ignoreClick < 60) return;
+      const out = e.target.closest?.('.out'), inn = e.target.closest?.('.in');
+      if (out && e.detail === 0) {        // keyboard and assistive tech
+        const c = cords.find(c => c.el === out);
+        if (held === c) return release('Cord dropped.');
+        const J = c.J; lift(c, { x: J.x + dir.x * plug * 2.6, y: J.y + dir.y * plug * 2.6 });
+        ins.find(i => i.el.classList.contains('lit'))?.el.focus();
+        return;
+      }
+      if (inn && held) { const c = held, i = ins.find(i => i.el === inn); tryPlug(i, e.detail ? at(e) : null); if (!e.detail) c.el.focus(); return; }
+      if (inn) { const i = ins.find(i => i.el === inn), here = i.slots.filter(Boolean);
+        return tell(`${i.name}.`, here.length ? `Receiving ${here.map(c => c.name.toLowerCase()).join(', ')}.` : 'Nothing is plugged in here yet.'); }
+      if (held && e.target !== all) {
+        // tapping the same cord again, or empty space, puts it down
+        if (lastDown) release('Cord dropped.');
+      }
+    });
+    // The click that ends the very tap which picked the cord up must not drop it again.
+    let lastDown = null;
+    addEventListener('pointerdown', () => { lastDown = held; }, true);
+    addEventListener('keydown', e => { if (e.key === 'Escape' && held) { const c = held; release('Cord dropped.'); c.el.focus(); } });
+
+    all.addEventListener('click', () => {
+      if (held) release();
+      timers.forEach(clearTimeout); timers = [];
+      const loose = cords.filter(c => !c.to);
+      if (!loose.length) {
+        cords.forEach((c, k) => { const go = () => { unplug(c); drop(c); }; reduce ? go() : timers.push(setTimeout(go, k * 45)); });
+        return tell('All twelve pulled.', 'This is how the information moves without Wardline: phoned, printed, faxed and typed again.');
+      }
+      let way = plan(loose), list = loose;
+      if (!way) { cords.forEach(unplug); list = cords; way = plan(list); }
+      list.forEach((c, k) => { const go = () => plugIn(c, way[k], true); reduce ? go() : timers.push(setTimeout(go, k * 110)); });
+      tell('All twelve patched.', 'Each message now goes straight from the system that knows to the people who need it.');
+    });
+
+    /* ---------- Loop ---------- */
+    let last = 0, acc = 0, visible = true;
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(board);
+    function frame(now) {
+      requestAnimationFrame(frame);
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      if (!visible) return;
+      let busy = false;
+      for (const c of cords) {
+        if (c.fly) { c.fly(now); still = 0; }
+        if (c.state !== 'in' || reduce) continue;
+        if (c.bead < 0) { if ((c.wait -= dt) <= 0) c.bead = 0; }
+        else {
+          busy = true; c.bead += dt / .95;
+          if (c.bead > 1) { c.bead = -1; c.wait = 5 + (c.n * 1.7) % 4; deliver(c); }
+        }
+      }
+      if (still < 40) {
+        acc += dt; let m = 0;
+        while (acc > 1 / 120) { m = Math.max(m, step(1 / 120)); acc -= 1 / 120; }
+        still = m < .03 && !held ? still + 1 : 0;
+        busy = true;
+      }
+      if (busy) draw();
+    }
+
+    measure();
+    cords.forEach(label);
+    if (reduce) { for (const c of cords) if (START[c.id]) plugIn(c, START[c.id], true); count(); settle(); }
+    else {
+      for (let i = 0; i < 300; i++) step(1 / 120);
+      let k = 0;
+      for (const c of cords) if (START[c.id]) timers.push(setTimeout(() => plugIn(c, START[c.id], true), 500 + 190 * k++));
+    }
+    requestAnimationFrame(t => { last = t; draw(); frame(t); });
+    const again = () => { measure(); if (reduce) settle(); };
+    new ResizeObserver(again).observe(board);
+    document.fonts?.ready.then(again);
+  })();
+  </script>
+</body>
+</html>

@@ -318,5 +318,16 @@ window.EMS_REGISTRY = [
     path: "sections/stats/01-uwar-energy/",
     accent: "#FFC43A",
     summary: "Arabic stats where the words are the charts: شمس, رياح and تخزين stretch across 24 hours and thicken with every megawatt, always adding up to 300."
+  },
+  {
+    id: "section-04",
+    kind: "section",
+    type: "Integrations",
+    title: "Wardline",
+    industry: "Healthcare",
+    tags: ["Rope physics", "Drag to connect", "Live headline", "Keyboard friendly", "Canvas"],
+    path: "sections/integrations/01-wardline-hospital/",
+    accent: "#8A9DD8",
+    summary: "Hospital integrations as a switchboard: pick up a hanging cord, plug it into a system that lights up, and the headline counts down the handoffs still made by hand."
   }
 ];
