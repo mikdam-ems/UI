@@ -318,5 +318,16 @@ window.EMS_REGISTRY = [
     path: "sections/stats/01-uwar-energy/",
     accent: "#FFC43A",
     summary: "Arabic stats where the words are the charts: شمس, رياح and تخزين stretch across 24 hours and thicken with every megawatt, always adding up to 300."
+  },
+  {
+    id: "section-05",
+    kind: "section",
+    type: "Comparison",
+    title: "Levelmoor",
+    industry: "Corporate banking",
+    tags: ["Balancing mobile", "Law of the lever", "Variable-weight type", "Priority sliders", "Canvas 3D"],
+    path: "sections/comparison/01-levelmoor-funding/",
+    accent: "#F0532F",
+    summary: "Loan or lease, hung as a Calder-style mobile: say what matters, the plates grow, the beam tips, and the winning word gets physically bolder."
   }
 ];

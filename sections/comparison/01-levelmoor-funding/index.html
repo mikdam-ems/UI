@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Levelmoor · Compare ways to fund growth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400..700&family=Hepta+Slab:wght@1..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../shared/base.css">
+  <style>
+    :root {
+      --wall: #F0532F; --ink: #1C0C09; --rule: rgba(28, 12, 9, .32);
+      /* one painted plate per criterion; the canvas reads these too */
+      --p0: #1C0C09; --p1: #FFD447; --p2: #FFFFFF; --p3: #B5DCF7; --p4: #FFBBD0;
+      --display: "Hepta Slab", Rockwell, "Roboto Slab", serif;
+      --body: "Albert Sans", system-ui, sans-serif;
+      --pad: clamp(16px, 4.4vw, 88px);
+      --mid: clamp(370px, 27vw, 540px);
+    }
+    body { background: var(--wall); color: var(--ink); font-family: var(--body); }
+    :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+    .lm { position: relative; min-height: 100svh; max-width: 2200px; margin: 0 auto; display: flex; flex-direction: column; padding: clamp(16px, 2.8vh, 36px) var(--pad) clamp(12px, 1.8vh, 24px); }
+    .wall { position: absolute; left: 0; top: 0; width: 100%; max-width: none; touch-action: pan-y; }
+    .lm > :not(.wall) { position: relative; }
+    .head, .stage, .pair { pointer-events: none; }
+    .pair > * { pointer-events: auto; }
+
+    /* ---------- Header: two labels on the wall, clear of the wire between them ---------- */
+    .head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 23em); gap: 0 12%; align-items: start; font-size: clamp(16px, 1.05vw, 20px); }
+    .brand { display: flex; align-items: center; gap: 10px; grid-column: 1 / -1; font: 700 19px/1 var(--display); letter-spacing: -.02em; }
+    .brand svg { width: 30px; height: 24px; }
+    h2 { margin: clamp(10px, 2vh, 22px) 0 0; max-width: 22em; font: 500 clamp(21px, min(1.6vw, 3vh), 36px)/1.22 var(--display); letter-spacing: -.035em; text-wrap: balance; }
+    .head p { margin: clamp(12px, 2.2vh, 26px) 0 0; line-height: 1.45; text-wrap: pretty; }
+
+    .stage { flex: 1 1 auto; min-height: clamp(246px, 36vh, 620px); }
+
+    /* ---------- The two words: their font weight is their weight ---------- */
+    .pair { display: grid; grid-template-columns: minmax(0, 1fr) var(--mid) minmax(0, 1fr); align-items: end; }
+    .side { border: 0; margin: 0; padding: 0; min-width: 0; text-align: center; }
+    .word { display: block; font: 460 clamp(60px, min(7.3vw, 12.6vh), 156px)/1.02 var(--display); letter-spacing: -.035em; white-space: nowrap; }
+    .word.swap { animation: swap .45s cubic-bezier(.2, .8, .2, 1); }
+    @keyframes swap { from { transform: translateY(-.16em); opacity: 0; } }
+    .opts { display: flex; justify-content: center; gap: 2px; margin-top: clamp(4px, .9vh, 12px); }
+    .opts label { position: relative; font-size: clamp(15px, .95vw, 18px); cursor: pointer; }
+    .opts input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+    .opts span { display: block; padding: 7px 13px; border-radius: 6px; line-height: 1.2; transition: background .2s, color .2s; }
+    .opts label:hover span { background: rgba(28, 12, 9, .12); }
+    .opts input:checked + span { background: var(--ink); color: #fff; font-weight: 600; }
+    .opts input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; }
+    .verdict { text-align: center; padding: 0 12px; }
+    .verdict p { margin: 0; font-size: clamp(16px, 1.05vw, 20px); line-height: 1.4; text-wrap: balance; min-height: 4.4em; display: flex; flex-direction: column; justify-content: flex-end; }
+    .verdict b { font: 700 1.2em/1.3 var(--display); letter-spacing: -.03em; }
+
+    /* ---------- The table: same facts, read outward from the middle ---------- */
+    table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: clamp(8px, 1.5vh, 24px); font-size: clamp(16px, 1.1vw, 21px); }
+    col.m { width: var(--mid); }
+    tbody tr { border-top: 1px solid var(--rule); }
+    tbody tr:last-child { border-bottom: 1px solid var(--rule); }
+    td, tbody th { height: clamp(33px, 4.15vh, 54px); padding: 0; font-weight: 400; line-height: 1.2; }
+    td > span { display: flex; align-items: center; gap: clamp(12px, 1.4vw, 28px); }
+    td.l > span { justify-content: flex-end; text-align: right; }
+    td svg { flex: none; width: clamp(32px, 4.1vh, 48px); height: clamp(32px, 4.1vh, 48px); overflow: visible; }
+    td svg path { transition: transform .5s cubic-bezier(.3, 1.5, .5, 1); }
+    td.better em { font-weight: 700; }
+    td em { font-style: normal; }
+    .ctl { display: grid; grid-template-columns: minmax(0, 1fr) 96px 5.2em; align-items: center; gap: 12px; padding: 0 14px; text-align: left; }
+    .ctl label { font-weight: 600; }
+    .ctl output { font-size: 15px; white-space: nowrap; }
+    input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 32px; margin: 0; background: none; cursor: pointer; --f: 50%; }
+    input[type=range]::-webkit-slider-runnable-track { height: 3px; background: linear-gradient(var(--ink), var(--ink)) 0 / var(--f) 100% no-repeat, var(--rule); }
+    input[type=range]::-moz-range-track { height: 3px; background: var(--rule); }
+    input[type=range]::-moz-range-progress { height: 3px; background: var(--ink); }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -8.5px; border-radius: 50%; border: 0; background: var(--ink); transition: transform .15s; }
+    input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; border: 0; background: var(--ink); }
+    input[type=range]:active::-webkit-slider-thumb { transform: scale(1.25); }
+    tr.hot { background: rgba(28, 12, 9, .1); }
+
+    .foot { display: flex; justify-content: flex-end; align-items: center; gap: 10px 28px; margin-top: clamp(6px, 1vh, 16px); min-height: 38px; padding-left: 170px; font-size: 14px; line-height: 1.4; }
+    .foot p { margin: 0; text-align: right; }
+    .copy { flex: none; min-width: 12.6em; padding: 10px 16px; border: 2px solid var(--ink); border-radius: 6px; background: none; font: 600 15px/1.1 var(--body); transition: background .2s, color .2s; }
+    .copy:hover { background: var(--ink); color: #fff; }
+    html:not(.js) :is(.opts, .copy, .wall, .ctl input, .ctl output, .stage, .head p) { display: none; }
+
+    html:not(.js) .pair { margin-top: 48px; }
+    html:not(.js) .verdict p { min-height: 0; }
+
+    @media (max-width: 1000px) {
+      .lm { min-height: 0; }
+      .head { grid-template-columns: minmax(0, 1fr); }
+      h2 { font-size: clamp(25px, 4.4vw, 38px); }
+      .head p { max-width: 34em; }
+      .stage { flex: none; height: clamp(330px, 56vw, 480px); min-height: 0; }
+      .pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 8px; align-items: start; position: sticky !important; top: calc(var(--stick, 0px) * -1); z-index: 2; }
+      .word { font-size: clamp(39px, 11.4vw, 104px); }
+      .opts { display: grid; grid-template-columns: 1fr 1fr; max-width: 230px; margin-inline: auto; }
+      .opts span { padding: 12px 6px; }
+      .verdict { grid-column: 1 / -1; order: 3; margin: 10px calc(var(--pad) * -1) 0; padding: 10px var(--pad); background: var(--wall); }
+      .verdict p { justify-content: flex-start; min-height: 4.3em; }
+      table, tbody { display: block; }
+      colgroup { display: none; }
+      tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 8px 0 12px; gap: 0 20px; }
+      td, tbody th { height: auto; }
+      tbody th { grid-column: 1 / -1; grid-row: 1; }
+      .ctl { grid-template-columns: minmax(0, 1fr) 100px 4.2em; padding: 0; min-height: 44px; }
+      input[type=range] { height: 44px; }
+      td > span { gap: 10px; min-height: 40px; }
+      td.l > span { flex-direction: row-reverse; text-align: left; }
+      .foot { flex-direction: column-reverse; align-items: flex-start; padding: 0 0 52px; margin-top: 16px; }
+      .foot p { text-align: left; }
+    }
+  </style>
+  <script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+  <section class="lm" id="lm" aria-labelledby="title">
+    <canvas class="wall" id="wall" role="img" aria-label="A hanging mobile comparing two ways to fund growth"></canvas>
+
+    <div class="head">
+      <span class="brand">
+        <svg viewBox="0 0 30 24" aria-hidden="true"><path d="M15 0v6M3 9.500 27 4.500M5 9v5M25 5v3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="5" cy="18.500" r="5" fill="currentColor"/><circle cx="25" cy="11" r="3.200" fill="currentColor"/></svg>
+        Levelmoor
+      </span>
+      <h2 id="title">Two ways to raise SAR&nbsp;40&nbsp;million. Hang them up and see which pulls harder.</h2>
+      <p>Each plate is one thing to weigh. The better the deal and the more it matters to you, the bigger the plate.</p>
+    </div>
+
+    <div class="stage" id="stage"></div>
+
+    <div class="pair">
+      <fieldset class="side" data-side="0">
+        <legend class="sr">First option</legend>
+        <span class="word">Loan</span>
+        <div class="opts"></div>
+      </fieldset>
+      <div class="verdict"><p id="verdict" aria-live="polite">or</p></div>
+      <fieldset class="side" data-side="1">
+        <legend class="sr">Second option</legend>
+        <span class="word">Lease</span>
+        <div class="opts"></div>
+      </fieldset>
+    </div>
+
+    <table role="table">
+      <caption class="sr">Side by side comparison, with a control for how much each point matters</caption>
+      <colgroup><col><col class="m"><col></colgroup>
+      <thead class="sr" role="rowgroup"><tr role="row"><th role="columnheader" id="h0">Loan</th><th role="columnheader">What to weigh</th><th role="columnheader" id="h1">Lease</th></tr></thead>
+      <tbody role="rowgroup">
+        <tr role="row"><td role="cell" class="l"><span><em>7.2% interest</em></span></td><th role="rowheader" scope="row"><div class="ctl"><label for="r0">Yearly cost</label><input id="r0" type="range" min="0" max="3" value="2"><output for="r0"></output></div></th><td role="cell" class="r"><span><em>8.4% in rent charges</em></span></td></tr>
+        <tr role="row"><td role="cell" class="l"><span><em>3 weeks</em></span></td><th role="rowheader" scope="row"><div class="ctl"><label for="r1">Time to cash</label><input id="r1" type="range" min="0" max="3" value="2"><output for="r1"></output></div></th><td role="cell" class="r"><span><em>10 days</em></span></td></tr>
+        <tr role="row"><td role="cell" class="l"><span><em>All, with lender conditions</em></span></td><th role="rowheader" scope="row"><div class="ctl"><label for="r2">Control kept</label><input id="r2" type="range" min="0" max="3" value="1"><output for="r2"></output></div></th><td role="cell" class="r"><span><em>All of it</em></span></td></tr>
+        <tr role="row"><td role="cell" class="l"><span><em>Any time, for a 1% fee</em></span></td><th role="rowheader" scope="row"><div class="ctl"><label for="r3">Paying off early</label><input id="r3" type="range" min="0" max="3" value="1"><output for="r3"></output></div></th><td role="cell" class="r"><span><em>Only when the term ends</em></span></td></tr>
+        <tr role="row"><td role="cell" class="l"><span><em>20% deposit</em></span></td><th role="rowheader" scope="row"><div class="ctl"><label for="r4">Cash upfront</label><input id="r4" type="range" min="0" max="3" value="3"><output for="r4"></output></div></th><td role="cell" class="r"><span><em>None</em></span></td></tr>
+      </tbody>
+    </table>
+
+    <div class="foot">
+      <p>Example terms over five years, not an offer. Levelmoor is a fictional bank.</p>
+      <button type="button" class="copy" id="copy">Copy this comparison</button>
+    </div>
+  </section>
+
+  <a class="ems-back" href="../../../">← EMS Showcase</a>
+
+  <script>
+  (() => {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const TAU = Math.PI * 2, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+    /* ---------- Content. score: 1 (poor) to 5 (strong), in the order of the table rows ---------- */
+    const OPTIONS = [
+      { word: 'Loan', name: 'A loan', score: [3, 4, 4, 4, 2], facts: ['7.2% interest', '3 weeks', 'All, with lender conditions', 'Any time, for a 1% fee', '20% deposit'] },
+      { word: 'Lease', name: 'A lease', score: [2, 5, 5, 2, 5], facts: ['8.4% in rent charges', '10 days', 'All of it', 'Only when the term ends', 'None'] },
+      { word: 'Bond', name: 'A bond', score: [4, 2, 4, 3, 4], facts: ['6.1% coupon', '4 months', 'All, with public reporting', 'From year three', '2% in issue costs'] },
+      { word: 'Shares', name: 'Selling shares', score: [1, 1, 1, 5, 3], facts: ['A fifth of every profit', '6 months', 'About 80%', 'Nothing to pay off', '4% in adviser fees'] }
+    ];
+    const WHY = ['costs less each year', 'pays out sooner', 'leaves you more control', 'is easier to pay off early', 'needs less cash upfront'];
+    const HOW = ['Ignore', 'A little', 'Matters', 'A lot'];
+    const css = getComputedStyle(document.documentElement);
+    const PAINT = [0, 1, 2, 3, 4].map(i => css.getPropertyValue('--p' + i).trim());
+    const INK = css.getPropertyValue('--ink').trim();
+
+    /* ---------- Plates: polar outlines, all scaled to the same area so size stays honest ---------- */
+    const OUTLINE = [
+      () => 1,
+      a => 1 + .30 * Math.cos(2 * (a - .5)) + .12 * Math.cos(3 * a + .4),
+      a => 1 + .20 * Math.cos(3 * (a - 1.25)) + .05 * Math.cos(a),
+      a => 1 - .34 * Math.exp(-Math.pow(Math.atan2(Math.sin(a - .3), Math.cos(a - .3)) / .55, 2)) + .14 * Math.cos(2 * (a - 1.75)),
+      a => 1 + .55 * Math.exp(-Math.pow(Math.atan2(Math.sin(a + 2.2), Math.cos(a + 2.2)) / .42, 2))
+    ].map(f => {
+      let p = Array.from({ length: 72 }, (_, i) => { const a = i / 72 * TAU, r = f(a); return [Math.cos(a) * r, Math.sin(a) * r]; });
+      let area = 0; p.forEach(([x, y], i) => { const q = p[(i + 1) % 72]; area += (x * q[1] - q[0] * y) / 2; });
+      const k = Math.sqrt(Math.PI / Math.abs(area)); p = p.map(([x, y]) => [x * k, y * k]);
+      const top = p.reduce((m, q) => q[1] < m[1] ? q : m);          // hang each plate from its highest point
+      return { p, hang: p.map(([x, y]) => [x - top[0], y - top[1]]), low: Math.max(...p.map(q => q[1])) - top[1] };
+    });
+    const pathOf = i => 'M' + OUTLINE[i].p.map(q => q.map(v => (v * 10).toFixed(2)).join(' ')).join('L') + 'Z';
+
+    /* ---------- State ---------- */
+    const pick = [0, 1], range = $$('.ctl input'), rows = $$('tbody tr'), words = $$('.word');
+    const care = () => range.map(r => +r.value);
+    const load = s => { const c = care(); return OPTIONS[pick[s]].score.map((v, i) => v * c[i]); };
+    const sum = a => a.reduce((x, y) => x + y, 0);
+
+    rows.forEach((tr, i) => $$('td', tr).forEach((td, s) => {
+      const svg = `<svg viewBox="-20 -20 40 40" aria-hidden="true"><path d="${pathOf(i)}" fill="${PAINT[i]}"/></svg>`;
+      td.firstChild.insertAdjacentHTML(s ? 'afterbegin' : 'beforeend', svg);
+    }));
+    $$('.side').forEach((f, s) => {
+      $('.opts', f).innerHTML = OPTIONS.map((o, i) => `<label><input type="radio" name="side${s}" value="${i}"${i === pick[s] ? ' checked' : ''}><span>${o.word}</span></label>`).join('');
+      f.addEventListener('change', e => {
+        const v = +e.target.value;
+        if (pick[1 - s] === v) { pick[1 - s] = pick[s]; $(`input[name=side${1 - s}][value="${pick[s]}"]`).checked = true; }
+        pick[s] = v; update(); kick(3);
+      });
+    });
+    range.forEach((r, i) => {
+      r.addEventListener('input', () => { update(); kick(1.6, i); });
+      const hot = on => rows[i].classList.toggle('hot', on);
+      r.addEventListener('focus', () => r.matches(':focus-visible') && hot(true)); r.addEventListener('blur', () => hot(false));
+    });
+
+    let goal = [[], []], lean = 0;
+    function update() {
+      goal = [load(0), load(1)];
+      const a = sum(goal[0]), b = sum(goal[1]), c = care();
+      lean = a + b ? Math.tanh((b - a) / (a + b) * 6.5) : 0;
+      words.forEach((w, s) => {
+        const t = OPTIONS[pick[s]].word;
+        if (w.textContent !== t) { w.textContent = t; w.classList.remove('swap'); void w.offsetWidth; w.classList.add('swap'); }
+        $('#h' + s).textContent = t;
+      });
+      rows.forEach((tr, i) => {
+        range[i].style.setProperty('--f', c[i] / 3 * 100 + '%');
+        range[i].setAttribute('aria-valuetext', HOW[c[i]]);
+        $('output', tr).textContent = HOW[c[i]];
+        $$('td', tr).forEach((td, s) => {
+          const o = OPTIONS[pick[s]], other = OPTIONS[pick[1 - s]];
+          $('em', td).textContent = o.facts[i];
+          td.classList.toggle('better', o.score[i] > other.score[i]);
+          $('path', td).style.transform = `scale(${Math.sqrt(Math.max(goal[s][i], .25) / 15) * 1.5})`;
+        });
+      });
+      const v = say(); $('#verdict').innerHTML = `<b>${v[0]}</b><span>${v[1]}</span>`;
+      wall.setAttribute('aria-label', `A hanging mobile with ${OPTIONS[pick[0]].word.toLowerCase()} on the left and ${OPTIONS[pick[1]].word.toLowerCase()} on the right. ${v[0]}`);
+      if (still) settle();
+    }
+    function say() {
+      const a = sum(goal[0]), b = sum(goal[1]), A = OPTIONS[pick[0]], B = OPTIONS[pick[1]];
+      if (!a && !b) return ['Nothing to weigh yet.', 'Move a slider to say what matters.'];
+      const w = b > a ? 1 : 0, d = goal[w].map((v, i) => v - goal[1 - w][i]);
+      const pro = d.indexOf(Math.max(...d)), con = d.indexOf(Math.min(...d)), W = [A, B][w], L = [A, B][1 - w];
+      if (a === b) return ['Dead level.', d[pro] > 0 ? `${W.name} ${WHY[pro]}. ${L.name} ${WHY[con]}.` : 'They match on everything you care about.'];
+      return [`${W.name} ${Math.abs(lean) < .3 ? 'just edges it.' : 'suits you better.'}`, `It ${WHY[pro]}. ` + (d[con] < 0 ? `${L.name} ${WHY[con]}.` : `${L.name} has no edge on what you care about.`)];
+    }
+
+    /* ---------- The mobile ----------
+       One main beam that tips, and a cascade of four arms under each end. Every arm hangs from
+       the point where its two loads balance (law of the lever), so its ring slides as plates grow. */
+    const wall = $('#wall'), g = wall.getContext('2d'), sh = document.createElement('canvas'), sg = sh.getContext('2d');
+    const spr = (x = 0) => ({ x, v: 0 });
+    const step = (s, to, k, c, dt) => { s.v += ((to - s.x) * k - s.v * c) * dt; s.x += s.v * dt; };
+    const beam = { tip: spr(), yaw: spr(), face: [spr(.5), spr(.5)] };
+    const sides = [0, 1].map(s => ({
+      w: OUTLINE.map(() => spr(0)),
+      arms: [.34, -.42, .5, -.3].map((y, i) => ({ yaw: spr(y * (s ? -1 : 1)), base: y * (s ? -1 : 1), roll: spr(0), ph: i * 1.7 + s * 2.6 })),
+      plates: OUTLINE.map((_, i) => ({ yaw: spr(0), sway: spr(0), base: [.3, -.5, .42, -.35, .55][i] * (s ? -1 : 1), ph: i * 2.1 + s }))
+    }));
+    let W = 0, H = 0, dpr = 1, geo = null, hits = [], T = 0;
+
+    function measure() {
+      const box = $('#lm').getBoundingClientRect(), st = $('#stage').getBoundingClientRect(), mid = words.map(w => { const r = w.parentNode.getBoundingClientRect(); return { x: r.left + r.width / 2 - box.left, w: r.width }; });
+      const wb = words[0].getBoundingClientRect();
+      W = box.width; H = Math.ceil(wb.bottom - box.top + 90); dpr = Math.min(devicePixelRatio || 1, 2);
+      wall.width = W * dpr; wall.height = H * dpr; wall.style.height = H + 'px';
+      sh.width = Math.ceil(W / 4); sh.height = Math.ceil(H / 4);
+      $('.pair').style.setProperty('--stick', $('.verdict').offsetTop + 'px');   // on phones the verdict stays in view while you slide
+      const top = st.top - box.top, tall = st.height, half = (mid[1].x - mid[0].x) / 2, hx = mid[0].w / 620, narrow = W <= 1000, vy = tall / (narrow ? 500 : 535);
+      geo = { cx: (mid[0].x + mid[1].x) / 2, half, y0: top + tall * (narrow ? .17 : .16), roof: narrow ? top + 14 : -20, narrow, hx, vy, r: 66 * Math.min(vy, hx * 1.75), line: clamp(4.2 * Math.min(vy, hx * 2), 2.2, 6), D: W * 1.7, tilt: Math.min(.19, 62 * vy / half) };
+    }
+
+    const P = (x, y, z) => { const k = geo.D / (geo.D - z); return [geo.cx + (x - geo.cx) * k, geo.y0 + (y - geo.y0) * k, z, k]; };
+    function build() {
+      const out = [], { cx, half, y0, hx, vy, r, roof } = geo;
+      const wire = (a, b, t = .32) => out.push({ z: (a[2] + b[2]) / 2 - .5, a, b, wire: t });
+      const rod = (a, m, b, t = 1) => out.push({ z: (a[2] + b[2]) / 2, a, m, b, rod: t });
+      const plate = (s, i, at) => {
+        const S = sides[s], p = S.plates[i], w = Math.max(S.w[i].x, .14), R = r * Math.sqrt(w / 15) , drop = 16 * vy;
+        const hook = [at[0] + Math.sin(p.sway.x) * drop, at[1] + drop, at[2]];
+        wire(at, hook);
+        out.push({ z: at[2] + .1, plate: i, s, R, hook, yaw: p.yaw.x, sway: p.sway.x });
+      };
+      const c = Math.cos(beam.tip.x), sn = Math.sin(beam.tip.x), cy = Math.cos(beam.yaw.x), sy = Math.sin(beam.yaw.x);
+      const crown = [cx + sn * 13 * vy, y0 - 15 * vy, 0], end = d => [cx + d * half * c * cy, y0 + d * half * sn, d * half * c * sy];
+      wire([cx, roof, 0], crown, .5);
+      if (geo.narrow) rod([cx - 22, roof, 0], [cx, roof, 0], [cx + 22, roof, 0]);   // no room beside the text, so it gets its own hook
+      rod(end(-1), [cx + sn * 26 * vy, y0 - 30 * vy, 0], end(1), 1.35);
+      out.push({ z: 1, ring: crown });
+      [0, 1].forEach(s => {
+        const S = sides[s], o = s ? 1 : -1; let at = end(o);
+        out.push({ z: at[2] + 1, ring: at });
+        const w = S.w.map(q => Math.max(q.x, .14));
+        const len = [330, 270, 225, 200], fall = [34, 62, 62, 58];
+        for (let k = 0; k < 4; k++) {
+          const rest = sum(w.slice(k + 1)), me = w[k], L = len[k] * hx, d = k % 2 ? -o : o;   // d: which way the single plate points
+          const out1 = clamp(rest / (me + rest), .2, .86) * L, in1 = L - out1;
+          const A = S.arms[k], ca = Math.cos(A.yaw.x), sa = Math.sin(A.yaw.x), t = .1 + A.roll.x;
+          const hub = [at[0], at[1] + fall[k] * vy, at[2]];
+          wire(at, hub); out.push({ z: hub[2] + 1, ring: hub });
+          const tipA = [hub[0] + d * out1 * ca, hub[1] - out1 * t, hub[2] + out1 * sa];
+          const tipB = [hub[0] - d * in1 * ca, hub[1] + in1 * t, hub[2] - in1 * sa];
+          // the rod is a bow that passes exactly through its ring
+          const u = in1 / L, q = 2 * u * (1 - u), m = [0, 1, 2].map(j => (hub[j] - (1 - u) * (1 - u) * tipB[j] - u * u * tipA[j]) / q);
+          const mid = [0, 1, 2].map(j => (tipA[j] + tipB[j]) / 2), bow = 16 * vy;
+          rod(tipB, [mid[0] + (m[0] - mid[0]) * .25, mid[1] - bow, mid[2]], tipA);
+          const tt = u, by = (1 - tt) ** 2 * tipB[1] + 2 * tt * (1 - tt) * (mid[1] - bow) + tt * tt * tipA[1];
+          hub[1] = by;
+          plate(s, k, tipA);
+          if (k === 3) plate(s, 4, tipB); else at = tipB;
+        }
+      });
+      return out.sort((a, b) => a.z - b.z);
+    }
+
+    const shade = (hex, f) => { const n = parseInt(hex.slice(1), 16); return `rgb(${[n >> 16, n >> 8 & 255, n & 255].map(v => Math.round(clamp(v * f, 0, 255))).join()})`; };
+    function outline(it, push, k = 1) {
+      const c = Math.cos(it.yaw), s = Math.sin(it.yaw), cs = Math.cos(it.sway), ss = Math.sin(it.sway), path = new Path2D();
+      OUTLINE[it.plate].hang.forEach(([x, y], n) => {
+        const X = (x * cs - y * ss) * it.R, Y = (x * ss + y * cs) * it.R;
+        const q = P(it.hook[0] + X * c + s * push, it.hook[1] + Y, it.hook[2] - X * s + c * push);
+        path[n ? 'lineTo' : 'moveTo'](q[0], q[1]);
+      });
+      path.closePath(); return path;
+    }
+    function paint(c, list, shadow) {
+      c.lineCap = 'round'; c.lineJoin = 'round';
+      if (!shadow) hits = [];
+      for (const it of list) {
+        if (it.a) {
+          const a = P(...it.a), b = P(...it.b);
+          c.strokeStyle = INK; c.lineWidth = geo.line * (it.wire || it.rod) * (it.rod ? (a[3] + b[3]) / 2 : 1);
+          c.beginPath(); c.moveTo(a[0], a[1]);
+          if (it.m) { const m = P(...it.m); for (let n = 1; n <= 24; n++) { const t = n / 24, u = 1 - t; c.lineTo(u * u * a[0] + 2 * u * t * m[0] + t * t * b[0], u * u * a[1] + 2 * u * t * m[1] + t * t * b[1]); } } else c.lineTo(b[0], b[1]);
+          c.stroke();
+        } else if (it.ring) {
+          const a = P(...it.ring); c.strokeStyle = INK; c.lineWidth = geo.line * .5;
+          c.beginPath(); c.arc(a[0], a[1], geo.line * 1.15, 0, TAU); c.stroke();
+        } else {
+          const front = outline(it, geo.line * .5);
+          if (shadow) { c.fillStyle = INK; c.fill(front); continue; }
+          const base = PAINT[it.plate], lit = .91 + .12 * Math.abs(Math.cos(it.yaw + .5)), dark = it.plate === 0;
+          c.fillStyle = c.strokeStyle = dark ? '#5A3A33' : shade(base, .68); c.lineWidth = 1.2;
+          for (let n = -4; n < 4; n++) c.stroke(outline(it, geo.line * n / 8));   // the plate's thickness, so it never vanishes edge-on
+          const h = P(...it.hook), gr = c.createLinearGradient(h[0] - it.R, h[1], h[0] + it.R, h[1] + it.R * 2);
+          gr.addColorStop(0, dark ? shade('#35201B', lit) : shade(base, lit + .05)); gr.addColorStop(1, dark ? INK : shade(base, lit - .05));
+          c.fillStyle = gr; c.fill(front);
+          c.fillStyle = dark ? '#F0532F' : INK; c.beginPath(); c.arc(h[0], h[1] + geo.line * 1.3, geo.line * .45, 0, TAU); if (it.R > 14) c.fill();
+          hits.push({ path: front, i: it.plate, x: h[0], y: h[1] + it.R, R: it.R });
+        }
+      }
+    }
+    const canBlur = 'filter' in g;
+    function draw() {
+      const list = build(), off = 58 * geo.vy;
+      sg.setTransform(1, 0, 0, 1, 0, 0); sg.clearRect(0, 0, sh.width, sh.height);
+      sg.setTransform(.25, 0, 0, .25, off * .8 / 4, off / 4); paint(sg, list, true);
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+      g.save(); g.globalAlpha = .2; g.globalCompositeOperation = 'source-over'; if (canBlur) g.filter = `blur(${Math.max(3, 7 * geo.vy) * dpr}px)`;
+      g.drawImage(sh, 0, 0, sh.width * 4, sh.height * 4); g.restore();
+      paint(g, list, false);
+      words.forEach((w, s) => { w.style.fontWeight = Math.round(clamp(50 + 830 * beam.face[s].x, 50, 880)); w.style.letterSpacing = (-.05 + .038 * beam.face[s].x).toFixed(3) + 'em'; });
+    }
+
+    function advance(dt) {
+      T += dt;
+      step(beam.tip, lean * geo.tilt, 16, 2.1, dt);
+      step(beam.yaw, Math.sin(T * .31) * .1, 1.6, 1.1, dt);
+      sides.forEach((S, s) => {
+        step(beam.face[s], .5 + (s ? 1 : -1) * lean * .5, 30, 8, dt);
+        S.w.forEach((w, i) => { step(w, goal[s][i], 60, 9, dt); });
+        S.arms.forEach(a => { step(a.yaw, a.base + Math.sin(T * .37 + a.ph) * .34, 1.3, .8, dt); step(a.roll, Math.sin(T * .8 + a.ph) * .012 - beam.tip.v * (s ? .12 : -.12), 26, 2.2, dt); });
+        S.plates.forEach(p => { step(p.yaw, p.base + Math.sin(T * .46 + p.ph) * .42, 1.8, .7, dt); step(p.sway, 0, 34, 1.9, dt); });
+      });
+    }
+    function settle() {
+      if (!geo) return;
+      beam.tip.x = lean * geo.tilt;
+      sides.forEach((S, s) => { beam.face[s].x = .5 + (s ? 1 : -1) * lean * .5; S.w.forEach((w, i) => { w.x = goal[s][i]; }); S.plates.forEach(p => { p.yaw.x = p.base; }); });
+      draw();
+    }
+    // A nudge: changed plates swing, and the arms carrying them turn a little.
+    function kick(f, only) {
+      if (still) return;
+      sides.forEach((S, s) => S.plates.forEach((p, i) => {
+        if (only !== undefined && only !== i) return;
+        p.sway.v += (s ? 1 : -1) * .55 * f; p.yaw.v += f * .5; S.arms[Math.min(i, 3)].yaw.v += (i % 2 ? -.22 : .22) * f;
+      }));
+    }
+
+    /* ---------- Pointer: passing by makes a draught, tapping a plate makes it matter more ---------- */
+    let last = null;
+    const at = e => { const b = wall.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+    const find = ([x, y]) => {
+      for (let n = hits.length; n--;) if (g.isPointInPath(hits[n].path, x * dpr, y * dpr)) return hits[n].i;
+      const near = hits.find(h => Math.hypot(h.x - x, h.y - y) < Math.max(h.R, 20)); return near ? near.i : -1;
+    };
+    wall.addEventListener('pointermove', e => {
+      const q = at(e), i = find(q);
+      wall.style.cursor = i < 0 ? '' : 'pointer';
+      rows.forEach((tr, n) => tr.classList.toggle('hot', n === i));
+      if (last && !still) {
+        const vx = clamp(q[0] - last[0], -40, 40);
+        sides.forEach((S, s) => {
+          S.plates.forEach((p, n) => { const h = hits.find((_, m) => hits[m].i === n && (hits[m].x > geo.cx) === !!s); if (!h) return; const f = Math.exp(-(((h.x - q[0]) ** 2 + (h.y - q[1]) ** 2) / (150 ** 2))) * vx; p.sway.v -= f * .012; p.yaw.v += f * .03; S.arms[Math.min(n, 3)].yaw.v += f * .006; });
+        });
+      }
+      last = q;
+    });
+    wall.addEventListener('pointerleave', () => { last = null; rows.forEach(tr => tr.classList.remove('hot')); });
+    wall.addEventListener('click', e => {
+      const i = find(at(e)); if (i < 0) return;
+      range[i].value = range[i].value % 3 + 1; update(); kick(3, i);   // 1 → 2 → 3 → 1; only the slider can drop it to zero
+    });
+
+    const copy = $('#copy'); let back;
+    copy.addEventListener('click', async () => {
+      const [A, B] = pick.map(p => OPTIONS[p]), v = say(), c = care();
+      const text = [`${A.word} or ${B.word.toLowerCase()}, SAR 40 million over five years`, `${v[0]} ${v[1]}`, '', ...rows.map((tr, i) => `${$('label', tr).textContent} (${HOW[c[i]].toLowerCase()}): ${A.word} ${A.facts[i]} | ${B.word} ${B.facts[i]}`), '', 'Example terms, not an offer.'].join('\n');
+      try { await navigator.clipboard.writeText(text); copy.textContent = 'Copied'; } catch { copy.textContent = 'Copying was blocked'; }
+      clearTimeout(back); back = setTimeout(() => { copy.textContent = 'Copy this comparison'; }, 2200);
+    });
+
+    /* ---------- Run ---------- */
+    let prev = 0, seen = true, raf = 0;
+    function loop(t) {
+      raf = 0; const dt = Math.min((t - prev) / 1000, .05); prev = t;
+      for (let n = 0; n < 3; n++) advance(dt / 3);
+      draw(); if (seen) raf = requestAnimationFrame(loop);
+    }
+    const resize = () => { measure(); still ? settle() : draw(); };
+    measure(); update();
+    new ResizeObserver(resize).observe($('#lm'));
+    document.fonts.ready.then(resize);
+    if (!still) new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && !raf) { prev = performance.now(); raf = requestAnimationFrame(loop); } }).observe($('#stage'));
+  })();
+  </script>
+</body>
+</html>
