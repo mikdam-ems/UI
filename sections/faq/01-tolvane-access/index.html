@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tolvane · Questions about signing in without passwords</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..125,500..800&family=Commissioner:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../shared/base.css">
+  <style>
+    :root {
+      --wall: #0C5650; --wall-2: #0A4843; --ink: #05282A; --pale: #EEF3EA; --soft: #BAD5CC;
+      --brass: #F0BC45; --brass-2: #C98F22; --pin: #FF6B4A; --mint: #8FF0C4;
+      --display: "Anybody", "Arial Black", system-ui, sans-serif;
+      --body: "Commissioner", system-ui, sans-serif;
+      --ease: cubic-bezier(.2, .8, .2, 1);
+    }
+    body { background: var(--wall); color: var(--pale); font-family: var(--body); }
+    button, input { font-family: inherit; }
+    :focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
+
+    .faq {
+      min-height: 100svh; display: grid; grid-template-columns: minmax(0, 39fr) minmax(0, 61fr); gap: 0 clamp(24px, 3vw, 64px);
+      padding: clamp(20px, 4vh, 48px) clamp(16px, 4.4vw, 88px) 16px;
+    }
+    .ask { display: flex; flex-direction: column; min-width: 0; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font: 700 20px/1 var(--display); font-stretch: 110%; }
+    .brand svg { width: 28px; height: 28px; fill: var(--brass); }
+    h2 { margin: clamp(14px, calc(9vh - 48px), 56px) 0 0; font: 750 clamp(36px, 3.7vw, 74px)/1.02 var(--display); font-stretch: 100%; letter-spacing: -.015em; text-wrap: balance; }
+    .lede { margin: clamp(10px, 1.8vh, 22px) 0 0; max-width: 52ch; font-size: clamp(16px, 1vw, 19px); line-height: 1.5; color: var(--soft); text-wrap: pretty; }
+
+    /* ---------- The key cabinet ---------- */
+    .keys { list-style: none; margin: clamp(12px, 2.6vh, 32px) 0 0; padding: 0; }
+    .keys li { border-top: 1px solid rgba(238, 243, 234, .2); }
+    .keys li:last-child { border-bottom: 1px solid rgba(238, 243, 234, .2); }
+    .q { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 18px; align-items: center; width: 100%; min-height: clamp(44px, 5.5vh, 62px); padding: 4px 0; border: 0; background: none; text-align: left; font-size: clamp(16px, 1.05vw, 20px); font-weight: 500; line-height: 1.3; }
+    .mini { width: 104px; height: 30px; overflow: visible; }
+    .mini .m { fill: var(--pale); transition: transform .4s var(--ease), opacity .25s; }
+    .mini .ghost { fill: none; stroke: var(--soft); stroke-width: 8; stroke-dasharray: 22 20; opacity: 0; transition: opacity .25s; }
+    .q:hover .m { transform: translateX(46px); }
+    .q:hover span { color: var(--brass); }
+    .q[aria-current="true"] { color: var(--brass); }
+    .q[aria-current="true"] .m { transform: translateX(260px); opacity: 0; }
+    .q[aria-current="true"] .ghost { opacity: .75; }
+    .a { overflow: hidden; }
+    .a p { margin: 0; padding: 0 0 18px; font-size: 16px; line-height: 1.55; color: var(--pale); }
+    .a b { display: block; margin-bottom: 4px; font: 700 20px/1.2 var(--display); color: var(--brass); }
+
+    .cut { display: grid; grid-template-columns: 104px minmax(0, 1fr) auto; gap: 8px 18px; align-items: center; margin-top: auto; padding-top: clamp(12px, 2vh, 24px); }
+    .cut label { grid-column: 2 / -1; font-size: 15px; font-weight: 600; }
+    .cut input { width: 100%; height: 46px; padding: 0 14px; border: 0; border-radius: 6px; background: var(--ink); color: var(--pale); font-size: 16px; }
+    .cut input::placeholder { color: #9DBDB4; opacity: 1; }
+    .cut button { height: 46px; padding: 0 20px; border: 0; border-radius: 6px; background: var(--brass); color: var(--ink); font-size: 16px; font-weight: 600; margin-left: -8px; }
+    .cut button:hover { background: #FFD067; }
+    .cut button:active { transform: translateY(1px); }
+    .miss { margin: 0; font-size: 16px; line-height: 1.5; }
+    .miss b { font-weight: 600; }
+    .cut .miss { display: none; grid-column: 1 / -1; }
+
+    /* ---------- The lock ---------- */
+    .lock { display: flex; flex-direction: column; min-width: 0; }
+    .stage { position: relative; z-index: 2; aspect-ratio: 1000 / 520; flex: none; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+    .stage.held { cursor: grabbing; }
+    .stage canvas { position: absolute; left: -6%; top: 0; width: 106%; max-width: none; height: auto; pointer-events: none; -webkit-mask: linear-gradient(90deg, transparent, #000 5.5%); mask: linear-gradient(90deg, transparent, #000 5.5%); }
+    .under { flex: 1 1 auto; display: grid; grid-template-columns: 21% minmax(0, 1fr); min-height: 210px; }
+    .hint { align-self: end; margin: 0; padding-right: 20px; font-size: 15px; line-height: 1.45; color: var(--soft); text-wrap: balance; }
+    .safe { grid-column: 2; position: relative; overflow: hidden; border-radius: 0 0 14px 14px; background: var(--ink); padding: 0 14px 14px; }
+    .room { height: 100%; border-radius: 0 0 6px 6px; background: linear-gradient(#B98120, var(--brass) 44px); color: var(--ink); padding: clamp(24px, 4.6vh, 56px) clamp(20px, 2.6vw, 52px) 20px; }
+    .room h3 { margin: 0; font: 750 clamp(24px, min(2.7vw, 4.6vh), 60px)/1.06 var(--display); letter-spacing: -.01em; text-wrap: balance; max-width: 22ch; }
+    .room p { margin: clamp(8px, 1.6vh, 18px) 0 0; font-size: clamp(17px, min(1.25vw, 2.3vh), 28px); line-height: 1.5; max-width: 54ch; text-wrap: balance; }
+    .door { position: absolute; inset: 0 13px 13px; border-radius: 0 0 6px 6px; will-change: transform;
+      background: repeating-linear-gradient(#177067 0 2px, #12645C 2px 20px, #0A4843 20px 24px); display: flex; align-items: center; padding: 0 clamp(20px, 2.6vw, 52px); }
+    .door::after { content: ""; position: absolute; top: 0; left: calc((945 - 210) / 790 * (100% + 26px) - 13px); width: 5%; height: 52px; transform: translateX(-50%); background: var(--ink); border-radius: 0 0 4px 4px; }
+    .door .miss { background: var(--ink); padding: 16px 20px; border-radius: 6px; max-width: 46ch; visibility: hidden; opacity: 0; transition: opacity .25s; }
+    .missed .door .miss { visibility: visible; opacity: 1; }
+    .miss a { color: var(--brass); font-weight: 600; text-underline-offset: 3px; }
+    .legal { grid-column: 1 / -1; margin: 8px 0 0; padding-left: 156px; min-height: 30px; display: flex; align-items: center; justify-content: flex-end; font-size: 14px; line-height: 1.4; color: var(--soft); }
+
+    html.js .faq .a { display: none; }
+    html:not(.js) :is(.lock, .cut, .mini) { display: none; }
+    html:not(.js) .faq { grid-template-columns: minmax(0, 760px); }
+    html:not(.js) .q { display: block; }
+
+    @media (max-width: 980px) {
+      .faq { display: flex; flex-direction: column; padding-bottom: 64px; }
+      .ask, .lock { display: contents; }
+      .brand { order: 0; } h2 { order: 1; margin-top: 28px; font-size: clamp(36px, 9vw, 64px); } .lede { order: 2; }
+      .stage { order: 3; position: sticky; top: 0; margin: 20px -16px 0; padding: 0; background: var(--wall); aspect-ratio: 1000 / 580; box-shadow: 0 14px 14px -8px var(--wall); }
+      .under { display: none; }
+      .cut { order: 4; margin: 20px 0 0; padding: 0; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+      .cut .mini { display: none; } .cut label { grid-column: 1 / -1; } .cut button { margin: 0; }
+      .missed .cut .miss { display: block; }
+      .keys { order: 5; margin-top: 24px; } .keys li { scroll-margin-top: 60vw; }
+      .q { min-height: 56px; font-size: 17px; }
+      html.js .faq .a { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .4s var(--ease), visibility .4s; }
+      .a p { min-height: 0; padding: 0; overflow: hidden; }
+      .a p::before { content: ""; display: block; height: 8px; }
+      .a p::after { content: ""; display: block; height: 20px; }
+      html.js .faq li.open .a { grid-template-rows: 1fr; visibility: visible; }
+      .legal { order: 6; margin: 16px 0 0; padding: 0; justify-content: flex-start; }
+    }
+    @media (min-width: 641px) and (max-width: 980px) { .stage { width: 600px; margin-inline: auto; } }
+    @media (max-width: 480px) { .q { grid-template-columns: 76px minmax(0, 1fr); gap: 14px; } .q .mini { width: 76px; height: 24px; } }
+    @media (prefers-reduced-motion: reduce) { .hint { display: none; } }
+  </style>
+  <script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+  <section class="faq" id="faq" aria-labelledby="title">
+    <div class="ask">
+      <div class="brand">
+        <svg viewBox="0 0 28 28" aria-hidden="true"><path fill-rule="evenodd" d="M14 0a14 14 0 1 1 0 28 14 14 0 0 1 0-28Zm0 6a5 5 0 0 0-2.6 9.3L9.6 22h8.8l-1.8-6.7A5 5 0 0 0 14 6Z"/></svg>
+        Tolvane
+      </div>
+      <h2 id="title">Every question is&nbsp;a&nbsp;key.</h2>
+      <p class="lede">Tolvane signs staff in without passwords. Here, a longer word makes a deeper cut. Pick a key and it opens its answer.</p>
+
+      <ol class="keys" id="keys">
+        <li data-k="lost lose losing phone stolen device broken replace forgot forget"><button class="q" type="button"><span>What happens if I lose my phone?</span></button>
+          <div class="a"><p><b>Nothing opens with the phone alone.</b>The key inside it also needs your face, fingerprint or PIN. Report it from any colleague’s device and it is revoked within a minute. The help desk enrols your new phone once they have seen your ID.</p></div></li>
+        <li data-k="engineer engineers read see data staff privacy private access spy support tolvane"><button class="q" type="button"><span>Can your own engineers read our data?</span></button>
+          <div class="a"><p><b>No. We only ever hold the locks.</b>Your devices keep the private keys. Our servers store public keys, which can check a sign-in but can never make one. Our support team sees device names and sign-in times, nothing else.</p></div></li>
+        <li data-k="password passwords remove legacy old older existing replace migrate sso"><button class="q" type="button"><span>Do we have to remove every password?</span></button>
+          <div class="a"><p><b>Not on day one.</b>Older systems can keep their passwords behind Tolvane while staff sign in once with a key. Most teams retire the last password when the system that needs it is replaced.</p></div></li>
+        <li data-k="offline outage internet down network connection work working wifi site"><button class="q" type="button"><span>Will it work when systems are offline?</span></button>
+          <div class="a"><p><b>Yes, for up to 72 hours.</b>Each device carries a signed pass that your sites can check by themselves. The trade-off: a device revoked during the outage keeps working at that site until it reconnects.</p></div></li>
+        <li data-k="encryption encrypted key keys stored store backup chip secure security hacked hack breach"><button class="q" type="button"><span>Where are our private keys actually stored?</span></button>
+          <div class="a"><p><b>In the device, and nowhere else.</b>Each key is made inside the security chip of a phone or laptop and cannot be exported. We hold no backup copy, which is why we ask everyone to enrol two devices.</p></div></li>
+        <li data-k="leaver leavers leave leaves quit fired cut revoke remove employee resign offboard contractor"><button class="q" type="button"><span>How quickly can we cut off a leaver?</span></button>
+          <div class="a"><p><b>Within a minute, everywhere.</b>Mark someone as a leaver in your HR system and all their sessions close, on every device. The log records who did it and when.</p></div></li>
+        <li data-k="residency region country saudi uae local law rules regulation compliance comply hosted hosting audit"><button class="q" type="button"><span>Does it meet our local data residency rules?</span></button>
+          <div class="a"><p><b>You choose the country, so it can.</b>Sign-in records stay in the region you pick, including Saudi Arabia and the UAE. You can move region later, with one planned maintenance window.</p></div></li>
+        <li data-k="rollout roll start setup install onboarding training long time weeks enrol cost implement deploy"><button class="q" type="button"><span>What does a rollout look like for staff?</span></button>
+          <div class="a"><p><b>Three minutes each, at their own desk.</b>We start with one department for two weeks and fix whatever trips people up. Then we open it to everyone else, a few hundred people at a time.</p></div></li>
+      </ol>
+
+      <form class="cut" id="cut" autocomplete="off">
+        <label for="own">Or cut your own key</label>
+        <svg class="mini" id="ownKey" aria-hidden="true"></svg>
+        <input id="own" name="q" type="text" maxlength="90" placeholder="Type a question">
+        <button type="submit">Try it</button>
+        <p class="miss"></p>
+      </form>
+    </div>
+
+    <div class="lock">
+      <div class="stage" id="stage" aria-hidden="true"><canvas id="cv"></canvas></div>
+      <div class="under">
+        <p class="hint">Drag the key out to feel the pins drop.</p>
+        <div class="safe">
+          <div class="room" id="room" aria-live="polite"><h3></h3><p></p></div>
+          <div class="door" id="door"><p class="miss" role="status"></p></div>
+        </div>
+      </div>
+    </div>
+    <p class="legal">Tolvane is a fictional brand. Answers are examples.</p>
+  </section>
+
+  <a class="ems-back" href="../../../">← EMS Showcase</a>
+
+  <script>
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const $ = s => document.querySelector(s);
+    const root = $('#faq'), stage = $('#stage'), cv = $('#cv'), ctx = cv.getContext('2d'), door = $('#door'), room = $('#room');
+
+    /* ---------- Geometry, in lock units. y is measured from the plug's axis. ---------- */
+    const W = 1000, WIDE = 1060, H = 580, AXIS = 370, R = 105;
+    const X0 = 196, X1 = 880, FIRST = 300, PITCH = 98, N = 6;
+    const BLANK = -24, STEP = 6, BASE = 66, BLADE = 654, REST = 52;
+    const DRIVER = 76, PW = 17, CEIL = 112 - AXIS, OUT = 700, MAXTURN = 52 * Math.PI / 180;
+    const at = i => FIRST + i * PITCH;
+
+    /* A question becomes a bitting: its first six words, each as deep as it is long. */
+    const words = q => (q.toLowerCase().match(/[\p{L}\p{N}’']+/gu) || []);
+    const shown = q => (q.match(/[\p{L}\p{N}’']+/gu) || []).slice(0, N);
+    const bitting = q => { const w = words(q); return Array.from({ length: N }, (_, i) => w[i] ? Math.min(9, w[i].length) : 0); };
+    const pinLen = d => BLANK + d * STEP + R;
+
+    /* Height of the blade's cut edge at u units from the shoulder. */
+    function edge(d, u) {
+      if (u > BLADE) return Infinity;
+      let y = BLANK;
+      for (let i = 0; i < N; i++) y = Math.max(y, BLANK + d[i] * STEP - Math.max(0, Math.abs(u - (at(i) - X0)) - 9) * 1.05);
+      const tip = BLADE - u;
+      if (tip < 56) y = Math.max(y, BASE - 12 - tip * 1.4);
+      return y;
+    }
+    function bladePath(d) {
+      let p = `M-30 ${BASE}L-30 ${BLANK}`;
+      for (let u = 0; u <= BLADE; u += 3) p += `L${u} ${edge(d, u).toFixed(1)}`;
+      return p + `L${BLADE - 12} ${BASE}Z`;
+    }
+    const BOW = 'M-24 -44L-52 -80Q-60 -88 -72 -88L-128 -88Q-140 -88 -148 -80L-176 -48Q-182 -40 -182 -30L-182 72Q-182 82 -176 90L-160 108Q-152 116 -140 116L-66 116Q-54 116 -46 108L-24 82ZM-150 -34a14 14 0 1 0 28 0a14 14 0 1 0 -28 0Z';
+    const bowPath = new Path2D(BOW);
+
+    /* ---------- Cabinet ---------- */
+    const mini = q => { const b = bladePath(bitting(q)); return `<g transform="translate(182 0)"><g class="ghost"><path d="${BOW}"/><path d="${b}"/></g><g class="m"><path fill-rule="evenodd" d="${BOW}"/><path d="${b}"/></g></g>`; };
+    const BOX = '-8 -96 850 220';
+    const items = [...document.querySelectorAll('#keys li')].map((li, i) => {
+      const btn = li.querySelector('.q'), q = btn.textContent.trim(), p = li.querySelector('.a p');
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('class', 'mini'); svg.setAttribute('viewBox', BOX); svg.setAttribute('aria-hidden', 'true');
+      svg.innerHTML = mini(q); btn.prepend(svg);
+      btn.addEventListener('click', () => go(q, i));
+      return { li, btn, q, lead: p.querySelector('b').textContent, text: p.lastChild.textContent, k: li.dataset.k.split(' ') };
+    });
+
+    /* ---------- State ---------- */
+    const S = { kx: 1, turn: 0, door: 0, key: bitting(items[0].q), words: shown(items[0].q), blade: null, lens: [], want: [], pins: [], match: 0 };
+    S.want = S.key.map(pinLen); S.lens = [...S.want]; S.pins = S.want.map(() => REST); S.blade = new Path2D(bladePath(S.key));
+    let run = 0, tweens = [], raf = 0, last = 0;
+
+    const io = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, out = t => 1 - Math.pow(1 - t, 3);
+    function to(prop, v, ms, ease = io) {
+      tweens = tweens.filter(t => t.prop !== prop || (t.done(), false));
+      if (calm) { S[prop] = v; wake(); return Promise.resolve(); }
+      return new Promise(done => { tweens.push({ prop, a: S[prop], v, ms, ease, t: 0, done }); wake(); });
+    }
+    const wait = ms => calm ? Promise.resolve() : new Promise(r => setTimeout(r, ms));
+
+    function wake() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+    function tick(now) {
+      raf = 0;
+      const dt = Math.min(40, now - last); last = now;
+      for (const t of [...tweens]) {
+        t.t = Math.min(1, t.t + dt / t.ms); S[t.prop] = t.a + (t.v - t.a) * t.ease(t.t);
+        if (t.t === 1) { tweens.splice(tweens.indexOf(t), 1); t.done(); }
+      }
+      let moving = tweens.length > 0;
+      for (let i = 0; i < N; i++) {
+        const floor = Math.min(REST, edge(S.key, at(i) - X0 + S.kx * OUT));
+        let y = S.pins[i];
+        y = y > floor || calm ? floor : y + (floor - y) * Math.min(1, dt / 38);     // key lifts at once, spring pushes back down
+        if (Math.abs(floor - y) > .1) moving = true; else y = floor;
+        S.pins[i] = y;
+        const gap = S.want[i] - S.lens[i];
+        if (Math.abs(gap) > .1 && !calm) { S.lens[i] += gap * Math.min(1, dt / 60); moving = true; } else S.lens[i] = S.want[i];
+      }
+      draw();
+      door.style.transform = `translateY(${-S.door * 102}%)`;
+      if (moving) raf = requestAnimationFrame(tick);
+    }
+
+    /* ---------- Sequence ---------- */
+    async function go(q, i) {
+      const me = ++run, live = () => me === run;
+      root.classList.remove('missed');
+      items.forEach((it, n) => { it.btn.setAttribute('aria-current', n === i); it.li.classList.remove('open'); });
+      const shut = [to('turn', 0, 220), to('door', 0, 260)];
+      await Promise.all(shut); if (!live()) return;
+      room.inert = true;
+      if (S.kx < 1) await to('kx', 1, 340 * (1 - S.kx) + 1); if (!live()) return;
+      S.key = bitting(q); S.words = shown(q); S.blade = new Path2D(bladePath(S.key)); S.match = i;
+      if (i >= 0) {
+        S.want = S.key.map(pinLen);                       // the lock is repinned to the new question
+        room.querySelector('h3').textContent = items[i].lead; room.querySelector('p').textContent = items[i].text;
+      }
+      wake(); await wait(130); if (!live()) return;
+      await to('kx', 0, 620); if (!live()) return;
+      await finish(live);
+    }
+    async function finish(live) {
+      await wait(110); if (!live()) return;
+      if (S.match >= 0) {
+        items[S.match].li.classList.add('open'); room.inert = false;
+        to('turn', 1, 420, out); await wait(150); if (!live()) return;
+        await to('door', 1, 460);
+      } else {
+        for (const v of [.1, -.02, .08, 0]) { await to('turn', v, 90); if (!live()) return; }
+        root.classList.add('missed');
+      }
+    }
+
+    /* ---------- Cut your own ---------- */
+    const own = $('#own'), ownKey = $('#ownKey');
+    ownKey.setAttribute('viewBox', BOX);
+    const cutOwn = () => { ownKey.innerHTML = mini(own.value); };
+    own.addEventListener('input', cutOwn); cutOwn();
+    const STOP = new Set('a an the is are do does it i we our my your you to of in on for if can will what how when where who why and or with be have has'.split(' '));
+    function find(q) {
+      const w = words(q).filter(x => !STOP.has(x));
+      let best = -1, top = 0;
+      items.forEach((it, i) => {
+        let s = 0;
+        for (const x of w) { if (it.k.includes(x)) s += 2; else if (x.length > 3 && it.k.some(k => k.length > 3 && (k.startsWith(x) || x.startsWith(k)))) s += 1; }
+        if (words(q).join(' ') === words(it.q).join(' ')) s = 99;
+        if (s > top) { top = s; best = i; }
+      });
+      return best;
+    }
+    $('#cut').addEventListener('submit', e => {
+      e.preventDefault();
+      const q = own.value.trim(); if (!words(q).length) { own.focus(); return; }
+      const i = find(q);
+      if (i < 0) document.querySelectorAll('.miss').forEach(m => {
+        m.innerHTML = '<b>We have no answer pinned for that yet.</b> <a>Email it to an engineer</a> and you will get a reply from a person.';
+        m.querySelector('a').href = 'mailto:engineers@tolvane.example?subject=' + encodeURIComponent(q);
+      });
+      go(q, i);
+    });
+
+    /* ---------- Pull the key by hand ---------- */
+    let grab = null;
+    stage.addEventListener('pointerdown', e => { if (!calm && e.button === 0) grab = { x: e.clientX, k: S.kx, on: false, id: e.pointerId }; });
+    stage.addEventListener('pointermove', e => {
+      if (!grab) return;
+      const dx = e.clientX - grab.x;
+      if (!grab.on) {
+        if (Math.abs(dx) < 5) return;
+        grab.on = true; grab.x = e.clientX; grab.k = S.kx; run++;
+        stage.setPointerCapture(grab.id); stage.classList.add('held'); root.classList.remove('missed');
+        items.forEach(it => it.li.classList.remove('open'));
+        tweens.forEach(t => t.done()); tweens = [];
+        to('turn', 0, 160); to('door', 0, 240);
+      }
+      if (S.turn > .04) { grab.x = e.clientX; return; }
+      S.kx = Math.max(0, Math.min(1, grab.k + (grab.x - e.clientX) / (stage.clientWidth / W * OUT))); wake();
+    });
+    const drop = async () => {
+      if (!grab) return;
+      const held = grab.on; grab = null; stage.classList.remove('held');
+      if (!held) return;
+      const me = ++run, live = () => me === run;
+      await to('kx', 0, 120 + 420 * S.kx); if (live()) finish(live);
+    };
+    stage.addEventListener('pointerup', drop); stage.addEventListener('pointercancel', drop);
+
+    /* ---------- Drawing ---------- */
+    let scale = 1, hatch = null;
+    const C = { ink: '#05282A', face: '#083A3A', line: '#0E504C', bore: '#021617', brass: '#F0BC45', brassHi: '#FFE09A', brassLo: '#B57C1B', pin: '#FF6B4A', pinLo: '#C63F22', steel: '#D5E0DA', steelLo: '#8DA49C', pale: '#EEF3EA', mint: '#8FF0C4' };
+    function size() {
+      const w = stage.clientWidth, dpr = Math.min(2, devicePixelRatio || 1);
+      if (!w) return;
+      cv.width = Math.round(w * dpr * WIDE / W); cv.height = Math.round(w * H / W * dpr); scale = w / W;
+      const k = cv.width / WIDE; ctx.setTransform(k, 0, 0, k, (WIDE - W) * k, 0);
+      const h = document.createElement('canvas'); h.width = h.height = 14; const c = h.getContext('2d');
+      c.strokeStyle = C.line; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-2, 16); c.lineTo(16, -2); c.moveTo(-2, 2); c.lineTo(2, -2); c.moveTo(12, 16); c.lineTo(16, 12); c.stroke();
+      hatch = ctx.createPattern(h, 'repeat'); draw();
+    }
+    const rod = (x, w, a, b, c) => { const g = ctx.createLinearGradient(x - w, 0, x + w, 0); g.addColorStop(0, a); g.addColorStop(.32, b); g.addColorStop(1, c); return g; };
+    const box = (x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); };
+
+    function draw() {
+      const th = S.turn * MAXTURN, cos = Math.cos(th), sin = Math.sin(th);
+      ctx.clearRect(W - WIDE, 0, WIDE, H);
+      const small = scale < .55;
+
+      /* bolt, behind the housing's lower wall and out into the shutter */
+      const lift = Math.max(0, S.turn) * 56;
+      ctx.fillStyle = rod(945, 16, C.steelLo, '#fff', C.steelLo); box(929, 440 - lift, 32, 122, 5); ctx.fill();
+
+      /* housing, cut in half */
+      ctx.fillStyle = C.ink; box(210, 0, 790, 520, [14, 14, 0, 0]); ctx.fill();
+      ctx.fillStyle = C.face; box(224, 14, 762, 492, [6, 6, 2, 2]); ctx.fill();
+      ctx.save(); ctx.clip(); ctx.fillStyle = hatch; ctx.fillRect(210, 100, 790, 420); ctx.restore();
+
+      /* bolt channel */
+      ctx.fillStyle = C.bore; ctx.fillRect(922, AXIS - 60, 46, 210);
+      ctx.fillStyle = rod(945, 16, C.steelLo, '#fff', C.steelLo); box(929, 420 - lift, 32, 142, 5); ctx.fill();
+
+      ctx.save(); ctx.translate(0, AXIS);
+      /* bore and upper chambers */
+      ctx.fillStyle = C.bore; ctx.fillRect(210, -R - 3, X1 - 210 + 8, 2 * R + 6);
+      for (let i = 0; i < N; i++) { box(at(i) - PW - 3, CEIL, 2 * PW + 6, -R - CEIL + 2, [5, 5, 0, 0]); ctx.fill(); }
+
+      /* plug: curved outside first, then the cut face tipping away with the turn */
+      let g = ctx.createLinearGradient(0, -R, 0, R);
+      g.addColorStop(0, C.brassLo); g.addColorStop(.22, C.brassHi); g.addColorStop(.6, C.brass); g.addColorStop(1, C.brassLo);
+      ctx.fillStyle = g; ctx.fillRect(X0, -R, X1 - X0, R - R * cos + 1);
+      if (sin > .01) for (let i = 0; i < N; i++) {
+        ctx.beginPath(); ctx.ellipse(at(i), -R * cos, PW + 3, (PW + 3) * sin, 0, Math.PI, 0); ctx.fillStyle = C.bore; ctx.fill();
+        ctx.beginPath(); ctx.ellipse(at(i), -R * cos, PW, PW * sin, 0, Math.PI, 0); ctx.fillStyle = '#FF9A80'; ctx.fill();
+      }
+      ctx.save(); ctx.scale(1, cos);
+      ctx.fillStyle = C.brass; ctx.fillRect(X0, -R, X1 - X0, 2 * R);
+      ctx.fillStyle = 'rgba(5,40,42,.13)'; ctx.fillRect(X0, R - 16, X1 - X0, 16);
+      ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(X0, -R, X1 - X0, 3);
+      ctx.fillStyle = C.bore; ctx.fillRect(X0, BLANK - 5, BLADE + 10, BASE - BLANK + 10);
+      for (let i = 0; i < N; i++) ctx.fillRect(at(i) - PW - 3, -R, 2 * PW + 6, R + REST - 2);
+      for (let i = 0; i < N; i++) {
+        const b = S.pins[i], x = at(i), t = b - S.lens[i];
+        ctx.fillStyle = rod(x, PW, C.pinLo, '#FF9A80', C.pin);
+        ctx.beginPath(); ctx.moveTo(x - PW, t + 3); ctx.lineTo(x - PW + 3, t); ctx.lineTo(x + PW - 3, t); ctx.lineTo(x + PW, t + 3); ctx.lineTo(x + PW, b - 13); ctx.lineTo(x + 6, b); ctx.lineTo(x - 6, b); ctx.lineTo(x - PW, b - 13); ctx.closePath(); ctx.fill();
+      }
+      /* key */
+      ctx.save(); ctx.translate(X0 - S.kx * OUT, 0);
+      const thick = 15 * sin / cos;
+      ctx.fillStyle = C.steelLo; for (let k = Math.ceil(thick); k > 0; k--) { ctx.save(); ctx.translate(0, -k); ctx.fill(bowPath, 'evenodd'); ctx.restore(); }
+      g = ctx.createLinearGradient(0, -90, 0, 116); g.addColorStop(0, '#fff'); g.addColorStop(.5, '#E3ECE6'); g.addColorStop(1, '#AFC2BA');
+      ctx.fillStyle = g; ctx.fill(S.blade); ctx.fill(bowPath, 'evenodd');
+      ctx.fillStyle = 'rgba(5,40,42,.2)'; ctx.fillRect(4, 40, BLADE - 44, 7);
+      ctx.fillStyle = C.ink; ctx.textAlign = 'center'; ctx.font = '700 34px Anybody, sans-serif';
+      ctx.fillText(S.key.slice(0, 3).join(''), -103, 42); ctx.fillText(S.key.slice(3).join(''), -103, 80);
+      ctx.restore(); ctx.restore();
+
+      /* springs and driver pins stay in the housing */
+      let ok = true;
+      for (let i = 0; i < N; i++) {
+        const x = at(i), t = sin > .15 ? -R : S.pins[i] - S.lens[i], top = t - DRIVER;
+        if (Math.abs(S.pins[i] - S.lens[i] + R) > 1.2) ok = false;
+        ctx.strokeStyle = C.steelLo; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(x - 12, CEIL + 3);
+        for (let k = 1; k <= 8; k++) ctx.lineTo(x + (k % 2 ? 12 : -12), CEIL + 3 + (top - CEIL - 5) * k / 8);
+        ctx.stroke();
+        ctx.fillStyle = rod(x, PW, C.steelLo, '#fff', '#B4C6BE'); box(x - PW, top, 2 * PW, DRIVER - 1, 3); ctx.fill();
+      }
+      /* the line every gap has to meet */
+      ctx.strokeStyle = ok ? C.mint : 'rgba(238,243,234,.55)'; ctx.lineWidth = ok ? 5 : 2.5; ctx.setLineDash(ok ? [] : [9, 8]);
+      ctx.beginPath(); ctx.moveTo(224, -R); ctx.lineTo(X1 + 8, -R); ctx.stroke(); ctx.setLineDash([]);
+
+      /* tailpiece that carries the turn to the bolt */
+      ctx.fillStyle = C.brassLo; ctx.fillRect(X1, -20, 44, 40); ctx.fillStyle = C.brass; ctx.fillRect(X1, -20, 44, 18);
+      ctx.fillStyle = C.brass; box(916, -24 + 40 * (1 - cos), 58, 24 + 46 * cos, 8); ctx.fill();
+      ctx.fillStyle = C.brassLo; ctx.beginPath(); ctx.arc(945, 0, 9, 0, 7); ctx.fill();
+      ctx.restore();
+
+      /* the question, stamped over its own cuts */
+      ctx.textAlign = 'center';
+      for (let i = 0; i < N; i++) {
+        const w = S.words[i]; if (!w) continue;
+        ctx.fillStyle = C.brass; ctx.font = `750 ${small ? 56 : 34}px Anybody, sans-serif`; ctx.fillText(w.length > 9 ? '9+' : S.key[i], at(i), small ? 80 : 92);
+        if (small) continue;
+        ctx.fillStyle = C.pale; let f = 22; ctx.font = `500 ${f}px Commissioner, sans-serif`;
+        const m = ctx.measureText(w).width; if (m > 90) { f = f * 90 / m; ctx.font = `500 ${f}px Commissioner, sans-serif`; }
+        ctx.fillText(w, at(i), 54);
+      }
+    }
+
+    new ResizeObserver(size).observe(stage);
+    size(); wake();
+    if (document.fonts) Promise.all([document.fonts.load('750 30px Anybody'), document.fonts.load('500 20px Commissioner')]).then(draw, () => {});
+    go(items[0].q, 0);
+  </script>
+</body>
+</html>

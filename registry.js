@@ -318,5 +318,16 @@ window.EMS_REGISTRY = [
     path: "sections/stats/01-uwar-energy/",
     accent: "#FFC43A",
     summary: "Arabic stats where the words are the charts: شمس, رياح and تخزين stretch across 24 hours and thicken with every megawatt, always adding up to 300."
+  },
+  {
+    id: "section-06",
+    kind: "section",
+    type: "FAQ",
+    title: "Tolvane",
+    industry: "Cybersecurity",
+    tags: ["Lock simulation", "Keys cut from words", "Cut your own key", "Drag to pull", "Canvas"],
+    path: "sections/faq/01-tolvane-access/",
+    accent: "#F0BC45",
+    summary: "FAQ where every question is a key: word lengths become the cuts, the pins of a sliced-open lock line up, and the shutter lifts on the answer. Type your own and it cuts a key for that too."
   }
 ];
