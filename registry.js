@@ -318,5 +318,16 @@ window.EMS_REGISTRY = [
     path: "sections/stats/01-uwar-energy/",
     accent: "#FFC43A",
     summary: "Arabic stats where the words are the charts: شمس, رياح and تخزين stretch across 24 hours and thicken with every megawatt, always adding up to 300."
+  },
+  {
+    id: "section-07",
+    kind: "section",
+    type: "Contact",
+    title: "Washia وشيعة",
+    industry: "Family wealth",
+    tags: ["Arabic RTL", "Woven alphabet", "Live loom", "Sadu patterns", "Image export"],
+    path: "sections/contact/01-washia-family-wealth/",
+    accent: "#A8142C",
+    summary: "Arabic contact form that weaves your message into Sadu cloth as you type: every letter has its own motif and its dots become diamonds."
   }
 ];
