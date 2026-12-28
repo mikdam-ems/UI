@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>وشيعة · راسلنا</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;600;700&family=Readex+Pro:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../shared/base.css">
+  <style>
+    :root {
+      --sky: #74D0C6; --wool: #1F1210; --madder: #A8142C; --bone: #FBF1E0; --saffron: #F5AE1E;
+      --display: "Reem Kufi", "Noto Kufi Arabic", system-ui, sans-serif;
+      --body: "Readex Pro", "Noto Sans Arabic", system-ui, sans-serif;
+      --ease: cubic-bezier(.2, .8, .2, 1);
+      --gut: clamp(16px, 4.4vw, 88px);
+    }
+    body { background: var(--sky); color: var(--wool); font: 400 17px/1.75 var(--body); }
+    .contact { position: relative; min-height: 100svh; display: flex; flex-direction: column; overflow: clip; }
+    :focus-visible { outline: 2px solid var(--wool); outline-offset: 4px; }
+    .sr { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: clamp(14px, 2.4vh, 30px) var(--gut) 0; }
+    .brand { display: inline-flex; align-items: center; gap: 12px; font: 700 26px/1.3 var(--display); }
+    .brand svg { width: 34px; height: 34px; }
+    .bar p { margin: 0; font-size: 15px; }
+    .bar a { text-underline-offset: 5px; text-decoration-thickness: 1px; }
+
+    /* ---------- Loom ---------- */
+    .loom { position: relative; flex: none; margin-top: clamp(2px, .8vh, 14px); touch-action: pan-y; cursor: grab; }
+    .loom.drag { cursor: grabbing; }
+    .loom canvas { width: 100%; height: 100%; }
+
+    /* ---------- Copy and form ---------- */
+    .desk { flex: 1; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px clamp(40px, 6vw, 130px); align-items: start; padding: clamp(6px, 2.8vh, 44px) var(--gut) clamp(8px, 1.6vh, 40px); }
+    h2 { margin: 0; font: 600 clamp(38px, 3.9vw, 84px)/1.22 var(--display); text-wrap: balance; }
+    .copy p { margin: clamp(8px, 1.5vh, 20px) 0 0; max-width: 46ch; font-size: clamp(16px, 1.02vw, 19px); line-height: 1.8; text-wrap: pretty; }
+
+    form { font: 500 clamp(24px, min(2.1vw, 3.6vh), 44px)/1.5 var(--display); }
+    .line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 0; padding: 0; border: 0; min-width: 0; }
+    .line + .line { margin-top: clamp(8px, 2.1vh, 30px); }
+    .line > label, .line > span { flex: none; }
+    input[type=text], textarea {
+      flex: 1 1 0; min-width: 0; font: inherit; color: inherit; background: none; border: 0; border-radius: 0; border-bottom: 2px solid var(--wool);
+      padding: 2px 4px 4px; margin: 0; resize: none; outline: none; transition: background .2s, box-shadow .2s;
+    }
+    input::placeholder, textarea::placeholder { color: var(--wool); opacity: .62; font-weight: 500; }
+    input[type=text]:hover, textarea:hover { background: rgb(255 255 255 / .18); }
+    input[type=text]:focus, textarea:focus { outline: none; background: var(--bone); box-shadow: 0 2px 0 var(--wool); }
+    textarea { display: block; line-height: 1.5; height: calc(1.5em + 8px); overflow: hidden; }
+    html:not(.js) .end { display: none; }
+    .topics { gap: 6px 8px; }
+    .topics label { position: relative; cursor: pointer; }
+    .topics input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+    .topics label span { display: block; padding: 1px 16px 5px; box-shadow: inset 0 0 0 2px var(--wool); transition: background .2s, color .2s; }
+    .topics label:hover span { background: rgb(255 255 255 / .28); }
+    .topics input:checked + span { background: var(--wool); color: var(--bone); }
+    .topics input:focus-visible + span { outline: 2px solid var(--wool); outline-offset: 3px; }
+    .end { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: clamp(12px, 2.2vh, 28px); }
+    .btn { font: 600 20px/1 var(--display); height: 54px; padding: 0 30px 3px; border: 0; background: var(--madder); color: #fff; box-shadow: 0 5px 0 #5E0817; transition: transform .12s, box-shadow .12s; }
+    .btn:hover { background: #BC1A34; }
+    .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #5E0817; }
+    .btn.ghost { background: none; color: var(--wool); box-shadow: inset 0 0 0 2px var(--wool); }
+    .btn.ghost:hover { background: rgb(255 255 255 / .28); }
+    .btn.ghost:active { transform: none; }
+    .hint { flex: 1 1 220px; margin: 0; font: 400 15px/1.65 var(--body); }
+    .hint.bad { font-weight: 600; color: #7A0A1C; }
+    .bad-field { border-bottom-color: #8E0F24 !important; box-shadow: 0 2px 0 #8E0F24; }
+    .legal { margin: 0; font-size: 14px; line-height: 1.6; padding: 0 calc(var(--gut) + 130px) clamp(12px, 2vh, 22px) var(--gut); }
+
+    /* ---------- Finished cloth ---------- */
+    .done { display: none; flex: 1; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 28px clamp(32px, 5vw, 100px); align-items: center; padding: 16px 0 24px var(--gut); padding-inline: var(--gut); }
+    .done canvas { width: 100%; }
+    .done h2:focus { outline: none; }
+    .done p { margin: 14px 0 0; max-width: 40ch; font-size: clamp(16px, 1.05vw, 20px); }
+    .sent .done { display: grid; }
+    .sent :is(.loom, .desk) { display: none; }
+
+    html:not(.js) .loom { display: none; }
+
+    @media (max-width: 900px) {
+      .desk { grid-template-columns: minmax(0, 1fr); }
+      .loom { position: sticky; top: 0; z-index: 2; background: var(--sky); }
+      input[type=text], textarea, .topics input { scroll-margin-top: 45vh; }
+      .done { grid-template-columns: minmax(0, 1fr); align-content: start; }
+      .done canvas { order: -1; }
+    }
+    @media (max-width: 560px) {
+      .bar p span { display: none; }
+      .line:not(.topics) > label { width: 100%; }
+      input[type=text], textarea { flex-basis: 100%; }
+      .topics > span { width: 100%; }
+      .topics label span { padding-inline: 12px; font-size: 22px; line-height: 1.6; }
+      .btn { flex: 1 1 100%; }
+      .legal { padding: 0 var(--gut) 64px; }
+    }
+    @media (max-width: 900px) and (max-height: 520px) { .loom { position: relative; } }
+  </style>
+  <script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+  <section class="contact" id="root" aria-labelledby="title">
+    <div class="bar">
+      <span class="brand">
+        <svg viewBox="0 0 34 34" aria-hidden="true"><path d="M13 0h8v34h-8z" fill="#1F1210"/><path d="M17 5 29 17 17 29 5 17z" fill="#A8142C"/><path d="m17 11 6 6-6 6-6-6z" fill="#FBF1E0"/></svg>
+        وشيعة
+      </span>
+      <p><span>أو اتصل بنا: </span><a href="tel:+966115550142" dir="ltr">+966 11 555 0142</a></p>
+    </div>
+
+    <div class="loom" id="loom"><canvas id="cv" aria-hidden="true"></canvas></div>
+
+    <div class="desk">
+      <div class="copy">
+        <h2 id="title">بدأنا النسيج، وأكمله أنت</h2>
+        <p>ترعى وشيعة ثروات العائلات من جيل إلى جيل. اكتب، وسننسج رسالتك سدواً: لكل حرف نقشته، ونقاطه معيّنات في الحاشية، فوقه أو تحته كما في الكتابة.</p>
+      </div>
+      <form id="form" novalidate>
+        <p class="line"><label for="name">أنا</label><input type="text" id="name" name="name" maxlength="28" autocomplete="name" placeholder="الاسم الكريم" aria-describedby="hint"></p>
+        <fieldset class="line topics"><legend class="sr">موضوع الرسالة</legend><span aria-hidden="true">أودّ الحديث عن</span>
+          <label><input type="radio" name="topic" value="الوقف"><span>الوقف</span></label>
+          <label><input type="radio" name="topic" value="الميراث"><span>الميراث</span></label>
+          <label><input type="radio" name="topic" value="المحفظة"><span>المحفظة</span></label>
+          <label><input type="radio" name="topic" value="بيع الشركة"><span>بيع الشركة</span></label>
+        </fieldset>
+        <p class="line"><label for="msg">وأضيف</label><textarea id="msg" name="msg" rows="1" maxlength="90" placeholder="ما يهمّ عائلتك، إن أحببت"></textarea></p>
+        <p class="line"><label for="contact">تجدونني على</label><input type="text" id="contact" name="contact" autocomplete="email" maxlength="60" placeholder="جوال أو بريد" aria-describedby="hint"></p>
+        <div class="end">
+          <button class="btn" type="submit">اقطع النسيج وأرسله</button>
+          <p class="hint" id="hint" role="status">رقمك وبريدك لا يدخلان في النسيج.</p>
+        </div>
+      </form>
+    </div>
+
+    <div class="done" id="done">
+      <div>
+        <h2 id="thanks" tabindex="-1">نسيجك جاهز</h2>
+        <p id="reply"></p>
+        <div class="end">
+          <button class="btn" id="save" type="button">احفظ النسيج صورة</button>
+          <button class="btn ghost" id="again" type="button">ابدأ رسالة أخرى</button>
+        </div>
+      </div>
+      <canvas id="piece" role="img"></canvas>
+    </div>
+    <p class="legal">وشيعة علامة خيالية، وهذا نموذج عرض لا يرسل أي بيانات.</p>
+  </section>
+
+  <a class="ems-back" href="../../../" dir="ltr" lang="en">← EMS Showcase</a>
+
+  <script>
+  (() => {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const $ = id => document.getElementById(id);
+    const K = '#1F1210', R = '#A8142C', B = '#FBF1E0', S = '#F5AE1E', G = '#0F6F6C';
+
+    /* ---------- The alphabet ----------
+       The middle panel shows a letter's body. Letters that differ only by their dots share one body,
+       exactly as in writing. x runs along the cloth, y is -10..10 from the centre.
+       A body returns 0 (ground), 1 (figure) or 2 (accent). */
+    const BODY = {
+      alif: [5,  (c, a) => c < 1 || (a % 5 === 0) ? 1 : 0],
+      lam:  [9,  (c, a) => (a + c) % 5 < 2 ? 1 : 0],
+      ba:   [13, (c, a) => c <= a * .62 - 3 ? 2 : c <= a * .62 ? 1 : 0],
+      hah:  [17, (c, a) => { const d = a + c; return d < 3 ? 1 : d < 5 ? 0 : d < 7 ? 2 : d < 9 ? 1 : 0; }],
+      dal:  [11, (c, a, x) => x <= 7 - a ? 2 : x <= 10 - a ? 1 : 0],
+      ra:   [10, (c, a, x) => (x + a) % 5 < 2 ? 1 : 0],
+      sin:  [25, (c, a, x) => { const t = Math.abs((x % 12) - 6) * 1.7; return Math.abs(a - t) < 1.7 ? 1 : a < t - 3 ? 2 : 0; }],
+      sad:  [21, (c, a) => { const d = a + c; return d < 2 ? 2 : d < 12 && d % 4 > 1 ? 1 : 0; }],
+      tah:  [15, (c, a, x) => x > 12 ? 1 : a + Math.abs(x - 5) < 3 ? 2 : a + Math.abs(x - 5) < 6 ? 1 : 0],
+      ain:  [15, (c, a) => Math.abs(a - c * 1.4) < 1.5 ? 1 : a < c * 1.4 - 3 ? 2 : 0],
+      fa:   [15, (c, a) => { const d = a + c; return d < 3 ? 2 : d < 8 ? 1 : d > 13 ? 1 : 0; }],
+      kaf:  [15, (c, a, x) => { const s = Math.floor(x / 3) * 2.2 + 1; return a < s - 4 ? 2 : a < s ? 1 : 0; }],
+      mim:  [9,  (c, a) => a + c < 2 ? 2 : a + c < 5 ? 1 : a > 8 - c / 2 ? 1 : 0],
+      ha:   [13, (c, a) => { const e = Math.abs(a - 5) + c; return e < 2 ? 2 : e < 5 ? 1 : a === 0 && c < 5 ? 1 : 0; }],
+      waw:  [12, (c, a, x) => (11 - x + a) % 5 < 2 ? 1 : 0],
+      ya:   [13, (c, a) => { const d = a + c; return d < 3 ? 2 : d > 5 && c <= 10 - a ? 1 : 0; }]
+    };
+    // letter: [body, dots above, dots below, hamza side]
+    const ABC = {
+      'ا': ['alif'], 'أ': ['alif', 0, 0, 1], 'إ': ['alif', 0, 0, -1], 'آ': ['alif', 0, 0, 1], 'ء': ['mim', 0, 0, 1],
+      'ب': ['ba', 0, 1], 'ت': ['ba', 2], 'ث': ['ba', 3], 'ن': ['ba', 1], 'ئ': ['ya', 0, 0, 1],
+      'ج': ['hah', 0, 1], 'ح': ['hah'], 'خ': ['hah', 1], 'د': ['dal'], 'ذ': ['dal', 1], 'ر': ['ra'], 'ز': ['ra', 1],
+      'س': ['sin'], 'ش': ['sin', 3], 'ص': ['sad'], 'ض': ['sad', 1], 'ط': ['tah'], 'ظ': ['tah', 1], 'ع': ['ain'], 'غ': ['ain', 1],
+      'ف': ['fa', 1], 'ق': ['fa', 2], 'ك': ['kaf'], 'ل': ['lam'], 'م': ['mim'], 'ه': ['ha'], 'ة': ['ha', 2],
+      'و': ['waw'], 'ؤ': ['waw', 0, 0, 1], 'ي': ['ya', 0, 2], 'ى': ['ya']
+    };
+    const NAMES = Object.keys(BODY);
+    const spell = ch => ABC[ch] || [NAMES[ch.toLowerCase().codePointAt(0) % NAMES.length]];   // digits and other scripts borrow a body
+
+    /* Rows across the cloth, edge to centre, mirrored. */
+    const ROWS = 57, MID = 28;
+    const band = i => Math.min(i, ROWS - 1 - i);
+    const base = i => { const b = band(i); return b < 3 ? K : b === 3 ? S : b < 7 ? K : b === 7 ? S : b < 17 ? R : b === 17 ? B : K; };
+    const SCHEME = { ours: [[K, B, R], [B, K, R]], name: [[S, K, R]], topic: [[R, B, S]], msg: [[K, B, S], [B, K, R], [S, K, R]] };
+
+    /* A tile is one letter (or the gap between words) as a grid of colours. n is its place along the cloth. */
+    function tile(ch, sch, n) {
+      const [g, f, acc] = sch, sp = ch === ' ';
+      const [name, up = 0, dn = 0, hz = 0] = sp ? ['', 0, 0, 0] : spell(ch);
+      const bw = sp ? 5 : BODY[name][0], w = sp ? 5 : Math.max(bw, Math.max(up, dn) * 6 - 1, hz ? 7 : 0) + 2;
+      const cells = [];
+      for (let x = 0; x < w; x++) for (let i = 0; i < ROWS; i++) {
+        const b = band(i), top = i < MID, col = n + x;
+        let c = base(i);
+        if (b >= 4 && b < 7) c = (col >> 1) % 2 ? B : K;                          // ضروس الخيل, the horse's teeth
+        else if (b === 1) c = col % 6 < 2 ? R : K;
+        else if (sp && b > 7) c = x === 1 || x === 3 ? (b > 17 ? B : S) : x === 2 ? R : K;
+        else if (b >= 8 && b < 17) {
+          const cnt = top ? up : dn, y = Math.abs(b - 12), mx = x - (w - 1) / 2;
+          if (cnt) { const k = mx + (cnt - 1) * 3, j = Math.max(0, Math.min(cnt - 1, Math.round(k / 6))), d = Math.abs(k - j * 6) + y; if (d < 1) c = K; else if (d < 3.6) c = B; }
+          else if (hz && (hz > 0) === top) { const t = b - 9; if (t >= 0 && t < 6 && Math.abs(mx) <= t / 1.8) c = S; }
+          else if (y === 0 && col % 4 === 0) c = K;
+        } else if (b > 17) {
+          const x0 = x - Math.floor((w - bw) / 2);
+          const v = x0 < 0 || x0 >= bw ? 0 : BODY[name][1](Math.abs(x0 - (bw - 1) / 2), Math.abs(i - MID), x0);
+          c = [g, f, acc][v];
+        }
+        cells.push(c);
+      }
+      return { ch, w, cells };
+    }
+
+    /* ---------- From text to cloth ---------- */
+    const clean = s => s.normalize('NFC').replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/ٱ/g, 'ا').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    const OURS = 'أهلاً وسهلاً بكم في وشيعة';
+    const state = { name: '', topic: '', msg: '' };
+    function compose() {
+      const words = [];
+      for (const [who, text] of [['ours', OURS], ['name', state.name], ['topic', state.topic], ['msg', state.msg]])
+        clean(text).split(' ').filter(Boolean).forEach((w, i) => words.push({ w, who, sch: SCHEME[who][i % SCHEME[who].length] }));
+      const out = []; let n = 0;
+      words.forEach((o, i) => {
+        o.from = n;
+        for (const ch of o.w) { const t = tile(ch, o.sch, n); t.n = n; t.key = ch + o.sch.join() + n % 12; t.word = i; out.push(t); n += t.w; }
+        o.to = n;
+        const t = tile(' ', o.sch, n); t.n = n; t.key = ' ' + n % 12; t.word = i; out.push(t); n += t.w;
+      });
+      return { words, tiles: out, len: n };
+    }
+
+    /* ---------- Yarn ---------- */
+    const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+    const mix = (h, t, k) => { const a = rgb(h), b = rgb(t); return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k))})`; };
+    const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
+    function yarn(px) {                       // one stitch of each colour in four slight variations
+      const m = {};
+      for (const h of [K, R, B, S, G]) m[h] = [0, 1, 2, 3].map(v => {
+        const c = canvas(px, px), g = c.getContext('2d'), dark = h === K ? '#000000' : h === B ? '#B79A78' : K;
+        const body = v === 3 ? mix(h, '#000000', .1) : v === 2 ? mix(h, '#FFFFFF', .07) : h;
+        g.fillStyle = mix(h, dark, h === B ? .55 : .5); g.fillRect(0, 0, px, px);
+        const p = Math.max(.5, px * .1);
+        g.fillStyle = body; g.beginPath(); g.roundRect(p * .5, p * .6, px - p, px - p * 1.4, px * .34); g.fill();
+        g.fillStyle = mix(h, '#FFFFFF', h === K ? .2 : .3); g.fillRect(px * .24, px * .22, px * .42, Math.max(1, px * .13));
+        return c;
+      });
+      return m;
+    }
+    const noise = (x, y) => ((Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1 + 1) % 1;
+    function paint(t, px, set) {              // right to left: column 0 sits at the tile's right edge
+      const c = canvas(t.w * px, ROWS * px), g = c.getContext('2d');
+      for (let x = 0; x < t.w; x++) for (let i = 0; i < ROWS; i++)
+        g.drawImage(set[t.cells[x * ROWS + i]][noise(x + t.n, i) * 4 | 0], (t.w - 1 - x) * px, i * px);
+      return c;
+    }
+
+    /* ---------- Loom ---------- */
+    const cv = $('cv'), cx = cv.getContext('2d'), loom = $('loom');
+    let L = null, cache = new Map(), cloth = compose();
+    let shown = reduce ? cloth.len : 0, slide = 0, pan = 0, beat = 9, shed = 1, shedV = 1, side = 1, sideV = 1, cut = 0, last = 0, raf = 0;
+
+    function layout() {
+      const W = loom.clientWidth, dpr = Math.min(2, devicePixelRatio || 1), vh = innerHeight;
+      if (!W) return;
+      const want = W < 560 ? 3 : W <= 900 ? 4 : Math.min(vh * .33, W * .19) / ROWS;
+      const px = Math.max(2, Math.round(want * dpr)), cell = px / dpr;
+      const top = Math.round(cell * 7), foot = Math.round(cell * 5 + 26), bandH = ROWS * cell, H = top + bandH + foot;
+      if (!L || L.px !== px) { cache = new Map(); }
+      L = { W, H, dpr, px, cell, top, bandH, min: W * (W < 560 ? .44 : .34), set: yarn(px) };
+      loom.style.height = H + 'px'; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      slide = goal(); draw();
+    }
+    // How far the finished cloth has rolled off the right edge so that there is always bare warp left to weave on.
+    const goal = () => L ? Math.max(0, shown * L.cell - (L.W - L.min)) : 0;
+    const image = t => { let c = cache.get(t.key); if (!c) { if (cache.size > 500) cache.clear(); cache.set(t.key, c = paint(t, L.px, L.set)); } return c; };
+
+    function draw() {
+      if (!L) return;
+      const { W, H, dpr, px, cell, top, bandH } = L, g = cx;
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+      const Wp = cv.width, tp = Math.round(top * dpr), hp = ROWS * px, off = Math.round((slide - pan) * dpr);
+      const fell = Wp - Math.round(shown) * px + off, cutX = cut * Wp * .5;
+
+      // Bare warp: one thread per row, two sheds that swap with every pick.
+      const ring = reduce ? 0 : Math.exp(-beat * 5) * Math.sin(beat * 46) * px * .5;
+      const heddle = fell - Math.min(px * 46, Math.max(px * 26, (fell) * .42)), sword = fell - px * (8 - 6.5 * Math.exp(-beat * 9));
+      if (fell > 0) {
+        g.fillStyle = 'rgba(12,58,58,.22)'; g.fillRect(-cutX, tp + px * 3, Math.max(0, fell), hp);
+        for (let i = 0; i < ROWS; i++) {
+          const y = tp + (i + .5) * px, odd = i % 2 ? 1 : -1, o = odd * shedV * px * .22, c = base(i);
+          for (const [dx, col, lw] of [[px * .2, mix(c, '#000000', c === K ? .6 : .4), .62], [0, c === K ? '#3A2521' : c, .5]]) {
+            g.strokeStyle = col; g.lineWidth = Math.max(1, px * lw);
+            g.beginPath(); g.moveTo(-4 - cutX, y + dx);
+            g.quadraticCurveTo(heddle * .5 - cutX, y + dx + ring * odd, heddle - cutX, y + o + dx);
+            g.lineTo(fell - cutX * 1.0, y + dx); g.stroke();
+          }
+        }
+      }
+
+      // Cloth, with a flat shadow on the ground.
+      g.fillStyle = 'rgba(12,58,58,.34)'; g.fillRect(fell, tp + px * 2.2, Wp - fell, hp);
+      g.save(); g.beginPath(); g.rect(fell, 0, Wp - fell + 1, cv.height); g.clip();
+      for (const t of cloth.tiles) {
+        if (t.n > shown) break;
+        const x = Wp + off - (t.n + t.w) * px; if (x > Wp || x + t.w * px < 0) continue;
+        g.drawImage(image(t), x, tp);
+      }
+      const sh = g.createLinearGradient(0, tp, 0, tp + hp); sh.addColorStop(0, 'rgba(255,255,255,.12)'); sh.addColorStop(.25, 'rgba(255,255,255,0)'); sh.addColorStop(.8, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.22)');
+      g.fillStyle = sh; g.fillRect(fell, tp, Wp - fell, hp);
+      g.restore();
+
+      // Words along the lower edge.
+      const fs = (W < 560 ? 14 : 16) * dpr; g.font = `400 ${fs}px "Readex Pro", sans-serif`; g.direction = 'rtl'; g.textAlign = 'center'; g.fillStyle = K;
+      const ly = tp + hp + px * 2.2 + fs * 1.35;
+      let edge = Infinity;
+      for (const w of cloth.words) {
+        if (shown < w.to) break;
+        const a = Wp + off - w.from * px, b = Wp + off - w.to * px, m = (a + b) / 2, tw = g.measureText(w.w).width / 2;
+        if (m + tw > edge - fs * .4 || m + tw > Wp - 4 || m - tw < 4) continue;
+        g.fillText(w.w, m, ly); edge = m - tw;
+      }
+
+      if (fell > 0 && !cut) {
+        const wood = (x, w, y0, y1, r) => {
+          g.fillStyle = 'rgba(12,58,58,.34)'; g.beginPath(); g.roundRect(x - w / 2 - px * .8, y0 + px * 1.8, w, y1 - y0, r); g.fill();
+          const s = g.createLinearGradient(x - w / 2, 0, x + w / 2, 0); s.addColorStop(0, '#7C4A22'); s.addColorStop(.35, '#D79A5B'); s.addColorStop(.6, '#B97A3E'); s.addColorStop(1, '#6B3D1B');
+          g.fillStyle = s; g.beginPath(); g.roundRect(x - w / 2, y0, w, y1 - y0, r); g.fill();
+        };
+        // Heddle rod with a string loop on every other thread.
+        wood(heddle, px * 2.6, tp - px * 4, tp + hp + px * 4, px * 1.3);
+        g.strokeStyle = B; g.lineWidth = Math.max(1, px * .34);
+        for (let i = 1; i < ROWS; i += 2) { const y = tp + (i + .5) * px; g.beginPath(); g.moveTo(heddle - px * 1.9, y + px * .5); g.lineTo(heddle + px * 1.9, y - px * .4); g.stroke(); }
+        // Beater.
+        g.save(); g.translate(sword, 0); wood(0, px * 2.8, tp - px * 5, tp + hp + px * 3, [px * 1.4, px * 1.4, px * .4, px * .4]); g.restore();
+        // Shuttle: a stick wound with saffron weft, resting on whichever side the last pick left it.
+        const y = tp + hp / 2 - sideV * (hp / 2 + px * 1), x = fell - px * 3.4, len = px * 11;
+        g.strokeStyle = S; g.lineWidth = Math.max(1, px * .5); g.beginPath(); g.moveTo(fell, tp + (side > 0 ? 1 : ROWS - 1) * px); g.quadraticCurveTo(fell - px, y, x, y); g.stroke();
+        const yy = Math.max(len / 2 + 1, Math.min(cv.height - len / 2 - 1, y));
+        wood(x, px * 1.5, yy - len / 2, yy + len / 2, px * .7);
+        g.fillStyle = '#C67F0C'; g.beginPath(); g.ellipse(x, yy, px * 1.9, len * .32, 0, 0, 7); g.fill();
+        g.save(); g.clip(); g.strokeStyle = S; g.lineWidth = px * .55; for (let k = -5; k < 6; k++) { g.beginPath(); g.moveTo(x - px * 2.2, yy + k * px * .85); g.lineTo(x + px * 2.2, yy + k * px * .85 - px * .9); g.stroke(); } g.restore();
+      }
+    }
+
+    let letters = 0;
+    function tick(t) {
+      const dt = Math.min(.05, (t - last) / 1000 || .016); last = t; let busy = false;
+      if (shown < cloth.len && !cut) {
+        const gap = cloth.len - shown;
+        shown = Math.min(cloth.len, shown + Math.max(55, gap * 1.7) * dt); busy = true;
+        const n = cloth.tiles.findIndex(k => k.n + k.w > shown);
+        if (n !== letters) { letters = n; beat = 0; side *= -1; shed *= -1; }
+      }
+      beat += dt; if (beat < 1.1) busy = true;
+      const ease = (a, b, k) => Math.abs(b - a) < .002 ? b : (busy = true, a + (b - a) * (1 - Math.exp(-k * dt)));
+      shedV = ease(shedV, shed, 16); sideV = ease(sideV, side, 13); slide = ease(slide, goal(), 9);
+      if (!held && pan) { if (shown < cloth.len) pan = ease(pan, 0, 8); }
+      if (cut) { cut = Math.min(1, cut + dt * 1.9); busy = cut < 1; }
+      draw();
+      raf = busy ? requestAnimationFrame(tick) : 0;
+      if (cut >= 1) finish();
+    }
+    const wake = () => { if (reduce) { shown = cloth.len; beat = 9; slide = goal(); draw(); return; } if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+
+    function reweave() {
+      const old = cloth; cloth = compose();
+      // Keep what is unchanged; unpick only from the first letter that differs.
+      let k = 0; while (k < old.tiles.length && k < cloth.tiles.length && old.tiles[k].key === cloth.tiles[k].key) k++;
+      const keep = k < cloth.tiles.length ? cloth.tiles[k].n : cloth.len;
+      shown = Math.min(shown, keep); pan = 0; beat = 0; wake();
+    }
+
+    /* Drag to look back along the cloth. */
+    let held = null;
+    loom.addEventListener('pointerdown', e => { if (e.button) return; held = { x: e.clientX, pan }; loom.setPointerCapture(e.pointerId); loom.classList.add('drag'); });
+    loom.addEventListener('pointermove', e => { if (!held) return; pan = Math.max(0, Math.min(slide, held.pan - (e.clientX - held.x))); if (!raf) draw(); });
+    const drop = () => { held = null; loom.classList.remove('drag'); };
+    loom.addEventListener('pointerup', drop); loom.addEventListener('pointercancel', drop);
+
+    /* ---------- Form ---------- */
+    const form = $('form'), hint = $('hint'), msg = $('msg'), HINT = hint.textContent;
+    const calm = () => { hint.textContent = HINT; hint.classList.remove('bad'); form.querySelectorAll('.bad-field').forEach(e => { e.classList.remove('bad-field'); e.removeAttribute('aria-invalid'); }); };
+    const grow = () => { msg.style.height = 'auto'; msg.style.height = msg.scrollHeight + 2 + 'px'; };
+    form.addEventListener('input', e => {
+      calm();
+      if (e.target.name === 'contact') return;
+      if (e.target === msg) grow();
+      state[e.target.name] = e.target.value; reweave();
+    });
+    msg.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('contact').focus(); } });
+    const fail = (text, el) => { calm(); hint.textContent = text; hint.classList.add('bad'); if (el.type !== 'radio') { el.classList.add('bad-field'); el.setAttribute('aria-invalid', 'true'); } el.focus(); };
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const c = $('contact').value.trim(), digits = c.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\s()+-]/g, '');
+      if (!clean($('name').value)) return fail('اكتب اسمك لنعرف من نخاطب.', $('name'));
+      if (!state.topic) return fail('اختر موضوعاً ليصلك المستشار المناسب.', form.elements.topic[0]);
+      if (!/^\d{9,15}$/.test(digits) && !/^\S+@\S+\.\S+$/.test(c)) return fail('اكتب رقم جوال من ٩ أرقام على الأقل، أو بريداً مثل name@example.com.', $('contact'));
+      shown = cloth.len; pan = 0;
+      if (reduce) return finish();
+      cut = .001; wake();
+    });
+
+    /* ---------- The finished cloth: strips sewn edge to edge ---------- */
+    const piece = $('piece'); let sewn = null;
+    function rows(limit) {
+      const out = [[]]; let n = 0;
+      cloth.words.forEach((w, i) => { const l = w.to - w.from + 5; if (n && n + l > limit) { out.push([]); n = 0; } out.at(-1).push(i); n += l; });
+      return out;
+    }
+    function sew(px) {
+      const maxW = Math.max(...cloth.words.map(w => w.to - w.from + 5)), box = innerWidth <= 900 ? 1.05 : 1.65;
+      let best = null;
+      for (let lim = maxW; lim <= cloth.len + 10; lim += 6) {
+        const r = rows(lim), len = Math.max(...r.map(a => a.reduce((s, i) => s + cloth.words[i].to - cloth.words[i].from + 5, 0)));
+        const score = Math.abs(Math.log((len + 22) / (r.length * ROWS) / box));
+        if (!best || score < best.score) best = { r, len, score };
+      }
+      const set = yarn(px), len = best.len + 5, fr = 11;
+      const strips = best.r.map((idx, k) => {
+        const c = canvas((len + fr * 2) * px, ROWS * px), g = c.getContext('2d');
+        for (let i = 0; i < ROWS; i++) for (const s of [0, 1]) {           // fringe: warp ends in small bundles
+          const b = Math.floor(i / 4) * 4 + 1.5, x0 = s ? (len + fr) * px : fr * px, d = s ? 1 : -1, y = (i + .5) * px, j = noise(i, k + s) * 3;
+          g.strokeStyle = base(i) === K ? '#3A2521' : base(i); g.lineWidth = Math.max(1, px * .6);
+          g.beginPath(); g.moveTo(x0, y); g.quadraticCurveTo(x0 + d * 3 * px, y, x0 + d * 4.5 * px, (b + .5) * px); g.lineTo(x0 + d * (7.5 + j) * px, (b + .5 + (i % 4 - 1.5) * .28) * px); g.stroke();
+        }
+        let n = 0; const put = t => { t.n = n; g.drawImage(paint(t, px, set), (fr + len - n - t.w) * px, 0); n += t.w; };
+        put(tile(' ', SCHEME.ours[0], 0));
+        for (const i of idx) { const w = cloth.words[i]; for (const ch of w.w) put(tile(ch, w.sch, n)); put(tile(' ', w.sch, n)); }
+        while (n < len) {                                                  // short strips end in plain diamonds
+          const t = tile('ص', [K, R, S], n), left = len - n;
+          if (t.w > left) { t.cells.length = left * ROWS; t.w = left; }
+          put(t);
+        }
+        return c;
+      });
+      return { strips, px, w: strips[0].width, h: strips.length * ROWS * px };
+    }
+    function lay(p) {
+      const g = piece.getContext('2d'), sh = sewn.px * 3, n = sewn.strips.length;
+      g.clearRect(0, 0, piece.width, piece.height);
+      sewn.strips.forEach((s, i) => {
+        const q = Math.max(0, Math.min(1, p * (1 + n * .22) - i * .22)), e = 1 - (1 - q) ** 4, x = (i % 2 ? -1 : 1) * (1 - e) * piece.width, y = i * ROWS * sewn.px;
+        g.fillStyle = 'rgba(12,58,58,.34)'; g.fillRect(x + 11 * sewn.px, y + sh, s.width - 22 * sewn.px, s.height);
+      });
+      sewn.strips.forEach((s, i) => {
+        const q = Math.max(0, Math.min(1, p * (1 + n * .22) - i * .22)), e = 1 - (1 - q) ** 4, x = (i % 2 ? -1 : 1) * (1 - e) * piece.width, y = i * ROWS * sewn.px;
+        g.drawImage(s, x, y);
+        if (i && e > .98) { g.strokeStyle = B; g.lineWidth = Math.max(1, sewn.px * .5); g.beginPath(); for (let k = 12 * sewn.px; k < s.width - 13 * sewn.px; k += 5 * sewn.px) { g.moveTo(k, y - sewn.px * 1.2); g.lineTo(k + sewn.px * 2, y + sewn.px * 1.2); } g.stroke(); }
+      });
+    }
+    function finish() {
+      if (sewn) return;
+      sewn = sew(6);
+      const h = innerWidth <= 900 ? innerHeight * .6 : innerHeight * .74;
+      piece.width = sewn.w; piece.height = sewn.h + sewn.px * 4;
+      piece.style.maxWidth = Math.round(h * piece.width / piece.height) + 'px'; piece.style.marginInline = 'auto';
+      $('thanks').textContent = 'نسيجك جاهز يا ' + $('name').value.trim().split(/\s+/)[0];
+      $('reply').textContent = `هذه رسالتك عن ${state.topic}، ولا يشبهها نسيج آخر إلا إن كُتبت بالحروف نفسها. يتواصل معك مستشار العائلة خلال يوم عمل واحد.`;
+      piece.setAttribute('aria-label', 'نسيج سدو من ' + cloth.words.length + ' كلمة: ' + cloth.words.map(w => w.w).join(' '));
+      $('root').classList.add('sent'); $('thanks').focus({ preventScroll: true }); scrollTo(0, 0);
+      if (reduce) return lay(1);
+      let t0; const go = t => { t0 ??= t; const p = Math.min(1, (t - t0) / 1500); if (!sewn) return; lay(p); if (p < 1) requestAnimationFrame(go); }; requestAnimationFrame(go);
+    }
+    $('save').addEventListener('click', () => piece.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'washia-sadu.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }));
+    $('again').addEventListener('click', () => {
+      form.reset(); Object.assign(state, { name: '', topic: '', msg: '' }); calm(); sewn = null; cut = 0; pan = 0;
+      $('root').classList.remove('sent'); cloth = compose(); shown = reduce ? cloth.len : 0; layout(); msg.style.height = ''; wake(); $('name').focus({ preventScroll: true });
+    });
+
+    Promise.race([document.fonts.load('400 16px "Readex Pro"', 'أهلا'), new Promise(r => setTimeout(r, 1500))]).catch(() => {}).then(() => {
+      layout(); new ResizeObserver(() => { if (!sewn) layout(); }).observe($('root'));
+      if (!reduce) setTimeout(wake, 250);
+    });
+  })();
+  </script>
+</body>
+</html>
