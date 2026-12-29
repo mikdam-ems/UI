@@ -318,5 +318,16 @@ window.EMS_REGISTRY = [
     path: "sections/stats/01-uwar-energy/",
     accent: "#FFC43A",
     summary: "Arabic stats where the words are the charts: شمس, رياح and تخزين stretch across 24 hours and thicken with every megawatt, always adding up to 300."
+  },
+  {
+    id: "section-08",
+    kind: "section",
+    type: "Navigation",
+    title: "Pellinport",
+    industry: "Government services",
+    tags: ["Mega menu", "Miura fold", "Drag to unfold", "Generative city map", "Life-event routes"],
+    path: "sections/navigation/01-pellinport-city/",
+    accent: "#3FB262",
+    summary: "City services mega menu printed on a paper map: pull one corner and 21 panels unfold together, then say what is happening in your life and it draws the route."
   }
 ];
