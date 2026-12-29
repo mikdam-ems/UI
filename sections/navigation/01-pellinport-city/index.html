@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pellinport city services</title>
+  <meta name="description" content="A city services mega menu printed on a map. Pull one corner and the whole sheet unfolds.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Parkinsans:wght@500;600;700;800&family=Radio+Canada:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../shared/base.css">
+  <style>
+    :root {
+      --lawn: #3fb262; --lawn-2: #38a85b; --ink: #10243f; --paper: #f8faf4;
+      --water: #2348d6; --route: #e63312; --sun: #ffd23f;
+      --display: Parkinsans, "Trebuchet MS", system-ui, sans-serif;
+      --text: "Radio Canada", "Segoe UI", system-ui, sans-serif;
+      --gut: clamp(16px, 4.4vw, 84px);
+    }
+    body { background: var(--lawn); color: var(--ink); font-family: var(--text); font-size: 16px; }
+    .page {
+      position: relative; min-height: 100svh; display: flex; flex-direction: column; overflow: hidden;
+      background: repeating-linear-gradient(102deg, var(--lawn) 0 120px, var(--lawn-2) 120px 240px);
+    }
+    :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+    /* header */
+    .bar { position: relative; z-index: 5; display: flex; align-items: center; gap: 14px 28px; padding: 20px var(--gut) 18px; }
+    .brand { display: flex; align-items: center; gap: 11px; font: 700 22px/1 var(--display); text-decoration: none; }
+    .brand svg { width: 34px; height: 34px; flex: none; }
+    .events { display: flex; align-items: center; gap: 8px; margin: 0 auto; padding: 0; border: 0; min-width: 0; }
+    .events legend { float: left; padding: 0; margin-right: 6px; font-weight: 600; }
+    .events button {
+      border: 2px solid var(--ink); background: transparent; border-radius: 6px; padding: 0 14px; height: 44px;
+      font: 600 16px/1 var(--text); white-space: nowrap; transition: background .15s, color .15s;
+    }
+    .events button:hover { background: rgba(255, 255, 255, .35); }
+    .events button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+    .find { position: relative; width: clamp(200px, 17vw, 320px); }
+    .find input {
+      width: 100%; height: 44px; border: 2px solid var(--ink); border-radius: 6px; background: #fff; color: var(--ink);
+      font: 500 16px/1 var(--text); padding: 0 12px 0 42px;
+    }
+    .find input::placeholder { color: #51617a; opacity: 1; }
+    .find svg { position: absolute; left: 13px; top: 13px; width: 18px; height: 18px; pointer-events: none; }
+
+    /* the lawn, the sheet on it, and the words under the sheet */
+    .stage { position: relative; flex: 1; margin: 0 var(--gut); min-height: 480px; }
+    .under { position: absolute; z-index: 0; color: #fff; }
+    .under h1 { margin: 0; font: 800 clamp(44px, 7.1vw, 136px)/.98 var(--display); letter-spacing: -.035em; text-wrap: balance; }
+    .under p { margin: 1.1em 0 0; max-width: 30em; font-size: clamp(17px, 1.25vw, 22px); line-height: 1.45; font-weight: 600; color: var(--ink); text-wrap: pretty; }
+    canvas#map { position: absolute; z-index: 1; left: 0; top: 0; max-width: none; pointer-events: none; }
+    .closed canvas#map { pointer-events: auto; cursor: pointer; }
+    .foot {
+      position: relative; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 24px;
+      min-height: 58px; padding: 0 var(--gut) 0 176px; font-size: 16px;
+    }
+    .foot p { margin: 0; }
+    #say { font-weight: 600; }
+    .foot .small { font-size: 14px; }
+
+    /* the real links lie exactly over the printed ones */
+    .js .links { position: absolute; z-index: 2; inset: 0; visibility: hidden; }
+    .js .open .links { visibility: visible; }
+    .js .links h2, .js .links a { position: absolute; margin: 0; color: transparent; white-space: nowrap; }
+    .js .links h2 { pointer-events: none; }
+    .js .links ul { list-style: none; margin: 0; padding: 0; }
+    .js .links a { display: block; font-family: var(--text); font-weight: 600; text-decoration: none; border-radius: 4px; cursor: pointer; }
+    .js .links a::before {
+      content: ""; position: absolute; left: var(--dot); top: 50%; width: 30px; height: 30px; margin: -15px;
+      border-radius: 50%; border: 4px solid var(--route); transform: scale(.4); opacity: 0; transition: transform .18s, opacity .12s;
+    }
+    .js .links a:hover::before, .js .links a:focus-visible::before, .js .links a[aria-expanded="true"]::before { transform: none; opacity: 1; }
+    .js .links a:hover, .js .links a[aria-expanded="true"] { text-decoration: underline 2px var(--route); text-underline-offset: 5px; }
+    .js .links a.off { pointer-events: none; }
+
+    .grip {
+      position: absolute; z-index: 4; left: 0; top: 0; height: 52px; padding: 0 20px 0 16px; border: 0; border-radius: 26px;
+      display: none; align-items: center; gap: 10px; background: var(--route); color: #fff; font: 700 17px/1 var(--text);
+      touch-action: none; cursor: grab; box-shadow: 0 6px 16px rgba(16, 36, 63, .35); white-space: nowrap; user-select: none; -webkit-user-select: none;
+    }
+    .js .grip { display: inline-flex; }
+    .grip:active { cursor: grabbing; }
+    .grip svg { width: 22px; height: 22px; transition: transform .35s; }
+    .open .grip svg { transform: rotate(180deg); }
+
+    .card {
+      position: absolute; z-index: 3; width: 264px; background: var(--ink); color: #fff; border-radius: 8px; padding: 18px 20px 20px;
+      box-shadow: 0 14px 34px rgba(16, 36, 63, .38);
+    }
+    .card[hidden] { display: none; }
+    .card h3 { margin: 0 30px 12px 0; font: 700 21px/1.2 var(--display); }
+    .card .stop { margin: 0 0 6px; font-weight: 600; color: var(--sun); }
+    .card dl { margin: 0 0 16px; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; line-height: 1.35; }
+    .card dt { color: #b9c6dd; } .card dd { margin: 0; font-weight: 600; }
+    .card .go { display: flex; gap: 8px; }
+    .card .go button { flex: 1; min-height: 44px; border-radius: 6px; border: 2px solid var(--sun); background: var(--sun); color: var(--ink); font: 700 16px/1.1 var(--text); padding: 0 10px; }
+    .card .go button.second { background: transparent; color: #fff; border-color: #7f90ad; }
+    .card .x { position: absolute; right: 6px; top: 6px; width: 44px; height: 44px; border: 0; background: none; font-size: 24px; line-height: 1; }
+    .card :focus-visible { outline-color: #fff; }
+
+    /* without JavaScript the menu is a plain printed sheet */
+    html:not(.js) .links { background: var(--paper); padding: 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 24px; margin-top: 24px; border-radius: 4px; }
+    html:not(.js) .links ul { padding-left: 18px; line-height: 2; margin: 0; }
+    html:not(.js) .links h2 { font: 700 26px/1.2 var(--display); margin: 0 0 8px; }
+    html:not(.js) .under { position: static; }
+    html:not(.js) :is(.events, .find, canvas) { display: none; }
+
+    @media (max-width: 1240px) {
+      .bar { flex-wrap: wrap; } .events { order: 3; width: 100%; margin: 0; flex-wrap: wrap; } .find { margin-left: auto; }
+    }
+    @media (max-width: 1199px) {
+      .page { min-height: 100svh; }
+      .stage { flex: none; }
+      .foot { flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px; padding: 22px var(--gut) 76px; }
+    }
+    @media (max-width: 560px) {
+      .find { width: 100%; }
+      .events { display: grid; grid-template-columns: 1fr 1fr; }
+      .events legend { float: none; grid-column: 1 / -1; margin: 0 0 6px; }
+      .events button { padding: 0 6px; font-size: 15px; }
+    }
+  </style>
+  <script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<main class="page">
+  <header class="bar">
+    <a class="brand" href="#top">
+      <svg viewBox="0 0 34 34" aria-hidden="true"><path d="M2 6 12 3v25L2 31z" fill="#fff"/><path d="m12 3 10 4v25l-10-4z" fill="#10243f"/><path d="m22 7 10-3v25l-10 3z" fill="#ffd23f"/></svg>
+      Pellinport
+    </a>
+    <fieldset class="events" id="events">
+      <legend>I am</legend>
+      <button type="button" aria-pressed="false" data-r="home">moving home</button>
+      <button type="button" aria-pressed="false" data-r="baby">having a baby</button>
+      <button type="button" aria-pressed="false" data-r="shop">opening a shop</button>
+      <button type="button" aria-pressed="false" data-r="care">caring for a parent</button>
+    </fieldset>
+    <div class="find">
+      <svg viewBox="0 0 18 18" fill="none" stroke="#10243f" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="7.5" cy="7.5" r="5.8"/><path d="m12 12 4.5 4.5"/></svg>
+      <input id="q" type="search" placeholder="Find a service" aria-label="Find a service" autocomplete="off">
+    </div>
+  </header>
+
+  <div class="stage closed" id="stage">
+    <div class="under" id="under">
+      <h1>The whole city, in one pull.</h1>
+      <p>Every Pellinport service is printed on this sheet. Take the corner and pull. It opens in one move and folds back the same way.</p>
+    </div>
+    <canvas id="map" aria-hidden="true"></canvas>
+    <nav class="links" id="links" aria-label="City services">
+      <section><h2>Home</h2><ul>
+        <li><a href="#tenancy" data-k="rent lease landlord flat move">Register a tenancy</a></li>
+        <li><a href="#utilities" data-k="electricity gas utilities move">Connect water and power</a></li>
+        <li><a href="#property-tax" data-k="council house bill">Pay property tax</a></li>
+        <li><a href="#bins" data-k="trash rubbish waste garbage">Bins and recycling</a></li>
+        <li><a href="#building-permit" data-k="planning extension renovate">Get a building permit</a></li></ul></section>
+      <section><h2>Family</h2><ul>
+        <li><a href="#birth" data-k="baby newborn certificate">Register a birth</a></li>
+        <li><a href="#childcare" data-k="nursery baby kids benefit">Childcare support</a></li>
+        <li><a href="#schools" data-k="education kids admissions">Apply for a school place</a></li>
+        <li><a href="#marriage" data-k="wedding married partner">Give notice of marriage</a></li></ul></section>
+      <section><h2>Records</h2><ul>
+        <li><a href="#address" data-k="move house">Change your address</a></li>
+        <li><a href="#id" data-k="identity lost card">Renew an ID card</a></li>
+        <li><a href="#passport" data-k="abroad holiday">Get a passport</a></li>
+        <li><a href="#copies" data-k="certificate document stamp">Order certified copies</a></li></ul></section>
+      <section><h2>Streets</h2><ul>
+        <li><a href="#parking" data-k="car permit">Resident parking</a></li>
+        <li><a href="#licence" data-k="car driving license">Renew a driving licence</a></li>
+        <li><a href="#pothole" data-k="road broken light repair">Report a pothole</a></li>
+        <li><a href="#tram" data-k="bus travel ticket senior">Bus and tram passes</a></li></ul></section>
+      <section><h2>Business</h2><ul>
+        <li><a href="#company" data-k="start shop firm">Register a company</a></li>
+        <li><a href="#trading" data-k="shop license food market">Get a trading licence</a></li>
+        <li><a href="#business-tax" data-k="vat bill shop">Pay business tax</a></li>
+        <li><a href="#hire" data-k="employee staff job payroll">Hire your first person</a></li></ul></section>
+      <section><h2>Health</h2><ul>
+        <li><a href="#clinic" data-k="doctor hospital gp baby">Find a clinic</a></li>
+        <li><a href="#vaccines" data-k="jab injection baby">Vaccination record</a></li>
+        <li><a href="#care" data-k="elderly parent nurse">Arrange care at home</a></li>
+        <li><a href="#disability" data-k="benefit access parent">Disability support</a></li></ul></section>
+    </nav>
+    <div class="card" id="card" role="dialog" aria-label="Service details" hidden></div>
+    <button class="grip" id="grip" type="button" aria-expanded="false" aria-controls="links">
+      <svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l14 14M8 18h10V8"/></svg>
+      <span>Pull to open</span>
+    </button>
+  </div>
+
+  <footer class="foot">
+    <p id="say" role="status"></p>
+    <p class="small">Pellinport is a fictional city. Times and fees are examples.</p>
+  </footer>
+</main>
+<a class="ems-back" href="../../../">← EMS Showcase</a>
+<script src="main.js"></script>
+</body>
+</html>
