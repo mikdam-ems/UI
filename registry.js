@@ -318,5 +318,16 @@ window.EMS_REGISTRY = [
     path: "sections/stats/01-uwar-energy/",
     accent: "#FFC43A",
     summary: "Arabic stats where the words are the charts: شمس, رياح and تخزين stretch across 24 hours and thicken with every megawatt, always adding up to 300."
+  },
+  {
+    id: "section-09",
+    kind: "section",
+    type: "Testimonials",
+    title: "Lullwing",
+    industry: "Travel & aviation",
+    tags: ["WebGL shader", "Draggable window shades", "Night-to-dawn sky", "Cabin lit by the view", "Sleep timeline"],
+    path: "sections/testimonials/01-lullwing-night-flights/",
+    accent: "#FFAAA2",
+    summary: "Six reviews of one night flight, each behind a window shade: raise it and the sky flies to that passenger's moment, from a Lisbon sunset to a desert sunrise that lights the whole cabin."
   }
 ];
