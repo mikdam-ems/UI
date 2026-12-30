@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lullwing passenger reviews</title>
+  <meta name="description" content="Six reviews of one night flight. Raise a window shade to read each one and see what was outside.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sansita:ital,wght@0,400;0,700;0,800;1,400&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../shared/base.css">
+  <style>
+    :root {
+      --wall: #44261c; --ink: #ffeadd; --soft: #e3bfac; --line: #94695a; --seat: #ffaaa2; --on: #35190f;
+      --display: Sansita, "Trebuchet MS", sans-serif;
+      --text: Onest, "Segoe UI", system-ui, sans-serif;
+      --gut: clamp(18px, 4.4vw, 84px);
+      --win: clamp(150px, min(35svh, 19.4vw), 480px);
+    }
+    /* daylight in the cabin: set by main.js when the sun is up and a shade is open */
+    .day { --wall: #f3bd9a; --ink: #32160c; --soft: #64341f; --line: #b06f50; --seat: #a11d33; --on: #fff1e6; }
+    body { background: #44261c; font-family: var(--text); font-size: 16px; line-height: 1.5; }
+    .cabin {
+      position: relative; isolation: isolate; min-height: 100svh; overflow: hidden; color: var(--ink); background: var(--wall);
+      display: flex; flex-direction: column; padding: clamp(18px, 2.8svh, 34px) var(--gut) 66px;
+    }
+    #wall { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; }
+    :focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+
+    .bar { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font: 700 25px/1 var(--display); text-decoration: none; }
+    .brand svg { width: 40px; height: 26px; flex: none; }
+    .bar p { margin: 0; font-weight: 500; }
+
+    h1 {
+      margin: clamp(14px, 3.2svh, 40px) 0 0; font: 700 clamp(44px, min(7vw, 12.6svh), 148px)/1 var(--display); letter-spacing: -.022em; text-wrap: balance;
+    }
+    h1 .seat { display: inline-block; overflow: hidden; vertical-align: bottom; color: var(--seat); padding-right: .04em; white-space: nowrap; }
+    h1 .seat span { display: inline-block; }
+    h1 .seat.turn span { animation: up .5s cubic-bezier(.2, .8, .2, 1); }
+    @keyframes up { from { transform: translateY(100%); } }
+
+    .row { list-style: none; margin: clamp(30px, 6svh, 72px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); }
+    .row li { display: flex; justify-content: center; }
+    .win {
+      position: relative; display: block; width: calc(var(--win) * .62); padding: 0; border: 0; background: none; color: inherit; text-align: center;
+      touch-action: pan-x; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+    }
+    .win:active { cursor: grabbing; }
+    .win:focus-visible { outline: 0; }
+    .win:focus-visible .pane { outline: 3px solid var(--ink); outline-offset: calc(var(--win) * .1); }
+    .pane { display: block; height: var(--win); border-radius: calc(var(--win) * .3); }
+    .tag { display: block; margin-top: calc(var(--win) * .06 + 14px); white-space: nowrap; font-size: 16px; line-height: 1.3; color: var(--soft); }
+    .tag b { font: 700 1.2em/1 var(--display); color: var(--ink); margin-right: .3em; }
+    .win[aria-pressed="true"] .tag, .win[aria-pressed="true"] .tag b { color: var(--seat); }
+    /* no WebGL: plain windows */
+    .flat .pane { background: linear-gradient(#0b1440, #3a5c96 58%, #14244f 58%); border: 8px solid var(--soft); }
+
+    .said { margin: auto 0; padding-top: clamp(14px, 2.4svh, 30px); display: grid; }
+    .said figure { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 25.5vw, 490px); gap: 20px clamp(32px, 6vw, 120px); align-items: start; }
+    .js .said figure { grid-area: 1 / 1; visibility: hidden; opacity: 0; transition: opacity .18s, visibility .18s; }
+    .js .said figure.on { visibility: visible; opacity: 1; transition: opacity .4s .16s, visibility .4s .16s; }
+    blockquote { margin: 0; }
+    blockquote p { margin: 0; font: 400 clamp(25px, min(2.8vw, 4.9svh), 60px)/1.14 var(--display); letter-spacing: -.008em; text-wrap: balance; max-width: 25em; }
+    figcaption { padding-top: .3em; }
+    figcaption p { margin: 0; }
+    figcaption .who { font-weight: 700; font-size: 18px; line-height: 1.35; }
+    figcaption .where { color: var(--soft); }
+    .night { margin-top: 14px; }
+    .strip { position: relative; height: 18px; }
+    .strip::before { content: ""; position: absolute; left: 0; right: 0; top: 8px; height: 2px; background: var(--line); }
+    .strip i { position: absolute; top: 3px; height: 12px; border-radius: 6px; background: var(--ink); }
+    .strip u { position: absolute; top: -3px; width: 4px; height: 24px; margin-left: -2px; border-radius: 2px; background: var(--seat); box-shadow: 0 0 0 3px var(--wall); }
+    .ends { display: flex; justify-content: space-between; gap: 12px; margin-top: 5px; font-size: 14px; color: var(--soft); font-variant-numeric: tabular-nums; }
+    .ends b { color: var(--ink); font-weight: 600; }
+
+    .foot { position: absolute; right: var(--gut); bottom: 14px; left: 170px; display: flex; justify-content: flex-end; align-items: center; gap: 24px; }
+    .foot p { margin: 0; font-size: 14px; color: var(--soft); }
+    .all { display: none; min-height: 44px; padding: 0 20px; border: 0; border-radius: 22px; background: var(--ink); color: var(--on); font: 600 16px/1 var(--text); white-space: nowrap; }
+    .js .all { display: inline-block; }
+    .all:hover { background: var(--seat); }
+    html:not(.js) .said { gap: 40px; } .js .nojs { display: none; } html:not(.js) :is(.row, .live) { display: none; } html:not(.js) .foot { position: static; margin-top: 40px; }
+
+    @media (max-width: 1100px) {
+      .said figure { grid-template-columns: 1fr; }
+      figcaption { max-width: 520px; }
+      .tag b { display: block; margin: 0 0 4px; }
+    }
+    @media (max-width: 860px) {
+      :root { --win: clamp(118px, 40vw, 300px); }
+      .cabin { padding-bottom: 78px; }
+      .said { order: 1; margin: 0; padding-top: 18px; } .row { order: 2; } .foot { order: 3; }
+      .win { touch-action: pan-y; cursor: pointer; }
+      .row { grid-template-columns: repeat(3, 1fr); row-gap: 34px; }
+      .foot { position: static; margin-top: 30px; flex-direction: column; align-items: flex-start; gap: 12px; }
+      .tag { font-size: 14px; }
+      .bar p { font-size: 14px; line-height: 1.35; text-align: right; }
+      .ends { flex-wrap: wrap; } .ends b { order: -1; width: 100%; font-size: 16px; }
+    }
+  </style>
+  <script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<main class="cabin" id="cabin">
+  <canvas id="wall" aria-hidden="true"></canvas>
+  <header class="bar">
+    <a class="brand" href="#cabin">
+      <svg viewBox="0 0 40 26" aria-hidden="true"><path fill="currentColor" d="M1 9c9-1 15 2 19 9C24 8 31 2 39 1c-1 13-8 23-19 24C10 25 3 19 1 9Z"/><circle cx="19" cy="5" r="4" fill="var(--seat)"/></svg>
+      Lullwing
+    </a>
+    <p>Flight LW 208, Lisbon to Riyadh overnight</p>
+  </header>
+
+  <h1>How did you sleep<span class="nojs">?</span><span class="live"> in <span class="seat" id="seat"><span>14A?</span></span></span></h1>
+
+  <ul class="row" id="row" aria-label="Window seats"></ul>
+
+  <div class="said" id="said" aria-live="polite">
+    <figure data-seat="11A" data-name="Inês" data-at="20" data-sleep="35-240,262-425">
+      <blockquote><p>I had my shoes off before Lisbon was out of sight. They gave my cello its own blanket.</p></blockquote>
+      <figcaption><p class="who">Inês Carvalho, cellist</p><p class="where">20 min in, over the Tagus at sunset</p></figcaption>
+    </figure>
+    <figure data-seat="12A" data-name="Tom" data-at="115" data-sleep="130-262,290-410">
+      <blockquote><p>I am 1.96 metres and the bed is not. I slept on the diagonal, but I slept, and I was on site by eight.</p></blockquote>
+      <figcaption><p class="who">Tom Adeyemi, site engineer</p><p class="where">1 h 55 in, south of Sardinia</p></figcaption>
+    </figure>
+    <figure class="on" data-seat="14A" data-name="Hanne" data-at="190" data-sleep="50-190,222-415">
+      <blockquote><p>Nobody made an announcement. I woke once because the moon was on my face, and I didn’t mind at all.</p></blockquote>
+      <figcaption><p class="who">Hanne Vik, translator</p><p class="where">3 h 10 in, over the Ionian Sea</p></figcaption>
+    </figure>
+    <figure data-seat="15A" data-name="Omar" data-at="310" data-sleep="345-385">
+      <blockquote><p>Both children slept the whole way. I didn’t, because I kept checking that it was really happening.</p></blockquote>
+      <figcaption><p class="who">Omar Haddad, father of two</p><p class="where">5 h 10 in, passing the Nile delta</p></figcaption>
+    </figure>
+    <figure data-seat="16A" data-name="Ruth" data-at="375" data-sleep="60-370">
+      <blockquote><p>I’m a night nurse, so I notice noise. This crew carries the cups in cloth so they don’t clink.</p></blockquote>
+      <figcaption><p class="who">Ruth Ansell, ward sister</p><p class="where">6 h 15 in, first light on the Hejaz mountains</p></figcaption>
+    </figure>
+    <figure data-seat="17A" data-name="Faisal" data-at="415" data-sleep="75-250,270-412">
+      <blockquote><p>They woke me with the sunrise instead of a trolley. I have booked the same seat for March.</p></blockquote>
+      <figcaption><p class="who">Faisal Al Nuaim, architect</p><p class="where">6 h 55 in, over the sands before Riyadh</p></figcaption>
+    </figure>
+  </div>
+
+  <footer class="foot">
+    <p>Lullwing is a fictional airline and these reviews are invented.</p>
+    <button class="all" id="all" type="button">Raise every shade</button>
+  </footer>
+</main>
+<a class="ems-back" href="../../../">← EMS Showcase</a>
+<script src="main.js"></script>
+</body>
+</html>
