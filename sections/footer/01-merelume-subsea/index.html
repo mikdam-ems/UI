@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Merelume · Subsea cable</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;600&family=Reddit+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../shared/base.css">
+  <style>
+    /* Layout: a footer seen from above the seabed. One orange cable enters on the left, writes the
+       company name across the sand and leaves on the right. Headline and links sit in the water above it.
+       The page is taller than the footer: scrolling takes the camera from the beach to 2,300 m. */
+    :root {
+      --shallow: #9FDACB;
+      --abyss: #08191D;
+      --cable: #FF5A1F;
+      --tag: #F6F3E6;
+      --ink: #021B1C;
+      --display: "Gabarito", "Trebuchet MS", system-ui, sans-serif;
+      --body: "Reddit Sans", system-ui, sans-serif;
+      --pad: clamp(16px, 4.4vw, 84px);
+      --ease: cubic-bezier(.2, .8, .2, 1);
+    }
+    body { background: var(--shallow); font-family: var(--body); overflow-x: clip; }
+    .js .descent { height: 270svh; }
+    .js.flat .descent { height: auto; }
+
+    .sea {
+      --fg: var(--ink);
+      position: relative; isolation: isolate; overflow: hidden;
+      min-height: 100svh; display: flex; flex-direction: column;
+      padding: clamp(24px, 4.6vh, 56px) 0 0;
+      background: var(--shallow); color: var(--fg);
+      transition: color .18s ease;
+    }
+    .js .sea { position: sticky; top: var(--stick, 0px); }
+    .sea.deep { --fg: #F6FCF8; background: var(--abyss); }
+    #bed { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+    a { text-decoration: none; }
+    :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 3px; }
+
+    /* ---------- In the water ---------- */
+    .top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px clamp(32px, 6vw, 130px); padding: 0 var(--pad); align-items: start; }
+    h2 { margin: 0; font: 600 clamp(36px, 4.5vw, 88px)/.98 var(--display); letter-spacing: -.022em; text-wrap: balance; }
+    .lead { margin: clamp(10px, 1.8vh, 20px) 0 0; max-width: 44ch; font-size: clamp(16px, 1.05vw, 20px); line-height: 1.5; text-wrap: pretty; }
+    .links { display: grid; grid-template-columns: repeat(3, auto); gap: 24px clamp(30px, 3.6vw, 76px); }
+    .links h3 { margin: 0 0 6px; font: 600 clamp(17px, 1.1vw, 21px)/1.3 var(--display); }
+    .links ul { margin: 0; padding: 0; list-style: none; }
+    .links a, .bar a {
+      display: inline-block; padding: 4px 0; font-size: clamp(15px, .92vw, 18px); line-height: 1.45;
+      background: linear-gradient(currentColor, currentColor) 0 calc(100% - 4px) / 0 1.5px no-repeat; transition: background-size .3s var(--ease);
+    }
+    .links a:hover, .bar a:hover { background-size: 100% 1.5px; }
+
+    /* ---------- On the seabed ---------- */
+    .bed { position: relative; flex: 1 1 auto; min-height: 330px; }
+    .still { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .still path { fill: none; stroke: var(--cable); stroke-width: 18; stroke-linecap: round; stroke-linejoin: round; }
+    .gl .still { display: none; }
+    .port {
+      position: absolute; left: 0; top: 0; padding: 10px 13px; border: 0; border-radius: 4px; white-space: nowrap;
+      background: var(--tag); color: var(--ink); font: 600 15px/1 var(--body); transition: background .2s, color .2s;
+    }
+    .port i { position: absolute; left: calc(50% + var(--dx, 0px)); margin-left: -1px; bottom: 100%; width: 2px; height: var(--drop, 30px); background: var(--tag); }
+    .port::before { content: ""; position: absolute; inset: -46px -6px -6px; } /* the hit area reaches up to the cable */
+    .port:hover { background: #fff; }
+    .port[aria-pressed="true"] { background: var(--ink); color: var(--tag); }
+    .port[aria-pressed="true"] i { background: var(--ink); }
+    .deep .port[aria-pressed="true"] { background: var(--cable); color: #1B0A02; }
+    .deep .port[aria-pressed="true"] i { background: var(--cable); }
+    .port:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+
+    /* ---------- Last line ---------- */
+    .foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px 40px; padding: 0 var(--pad) clamp(14px, 2.2vh, 26px); }
+    .echo { margin: 0; display: flex; align-items: baseline; gap: 14px; font-size: clamp(15px, .92vw, 18px); line-height: 1.4; }
+    .echo b { font: 600 clamp(34px, 3vw, 58px)/1 var(--display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .echo span { max-width: 60ch; }
+    .depth { text-align: end; margin: 0; font-size: clamp(15px, .92vw, 18px); line-height: 1.4; }
+    .depth b { display: block; font: 600 clamp(34px, 3vw, 58px)/1 var(--display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+    .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 26px; min-height: 64px; padding: 0 var(--pad) 0 170px; font-size: 15px; }
+    .bar a, .bar p { font-size: 15px; margin: 0; }
+    .bar .made { margin-inline-start: auto; }
+    html:not(.js) :is(.port, .echo, .depth, .ask) { display: none; }
+
+    @media (max-width: 1020px) {
+      .top { grid-template-columns: minmax(0, 1fr); }
+      .links { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    }
+    @media (max-width: 640px) {
+      h2 { font-size: clamp(36px, 11.4vw, 60px); }
+      .top { gap: 24px; }
+      .links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px; }
+      .links a { padding: 7px 0; font-size: 16px; }
+      .bed { flex: none; height: 440px; }
+      .port { font-size: 14px; }
+      .port { padding: 9px; }
+      .foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 12px; }
+      .echo { display: block; }
+      .echo span { display: block; margin-top: 5px; }
+      .depth b { margin-bottom: 5px; }
+      .bar { padding: 14px var(--pad) 66px; gap: 2px 20px; }
+      .bar a { padding: 7px 0; }
+      .bar .made { margin: 4px 0 0; flex-basis: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <script>document.documentElement.classList.add('js');</script>
+  <div class="descent">
+    <footer class="sea" id="sea" aria-label="Merelume">
+      <canvas id="bed" aria-hidden="true"></canvas>
+
+      <div class="top">
+        <div>
+          <h2>You’ve reached the bottom. So has your data.</h2>
+          <p class="lead">Merelume lays and mends the cable that joins six ports, from Aqaba to Colombo.<span class="ask"> Pick a port and send it some light.</span></p>
+        </div>
+        <nav class="links" aria-label="Footer">
+          <div>
+            <h3>Network</h3>
+            <ul>
+              <li><a href="#sea">Cable map</a></li>
+              <li><a href="#sea">Lease a fibre pair</a></li>
+              <li><a href="#sea">Landing stations</a></li>
+              <li><a href="#sea">Planned works</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Company</h3>
+            <ul>
+              <li><a href="#sea">Our ships</a></li>
+              <li><a href="#sea">Seabed surveys</a></li>
+              <li><a href="#sea">Jobs at sea</a></li>
+              <li><a href="#sea">Jobs on land</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Day and night</h3>
+            <ul>
+              <li><a href="#sea">Report a fault</a></li>
+              <li><a href="#sea">Fishing near a cable</a></li>
+              <li><a href="#sea">Call the watch desk</a></li>
+              <li><a href="#sea">Live status</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+
+      <div class="bed" id="word">
+        <svg class="still" viewBox="0 0 1366 429" aria-hidden="true"><path id="stillPath" d="M-45 319L-36 316L-28 314L-19 312L-10 311L-2 310L7 310L16 310L25 311L33 312L42 314L51 316L59 318L68 321L76 323L84 325L93 328L102 329L110 330L119 330L128 329L136 326L145 323L153 320L160 316L168 311L175 306L180 299L183 290L184 282L186 273L187 264L189 256L191 247L193 238L196 230L199 222L205 215L213 212L221 214L227 220L230 228L232 237L233 246L233 254L234 263L234 272L234 281L234 290L234 298L234 307L234 316L237 324L245 327L251 320L253 312L253 303L253 294L253 285L253 277L253 268L253 259L254 250L255 241L256 233L259 224L264 217L271 212L280 212L287 217L291 224L293 233L294 242L295 250L295 259L295 268L295 277L295 286L295 294L295 303L295 312L297 321L303 327L311 324L314 316L314 307L314 298L314 289L314 281L315 272L315 263L315 254L316 245L318 237L320 228L323 220L330 214L338 212L346 215L351 222L353 230L354 239L354 248L354 257L354 265L354 274L354 283L353 292L354 301L355 309L358 318L364 324L372 327L380 326L388 322L395 316L400 310L406 303L413 298L420 293L428 288L435 283L442 278L449 272L456 266L462 260L467 253L471 245L474 237L473 228L470 220L464 214L456 211L447 211L438 213L431 218L425 224L420 232L417 240L414 248L413 257L412 265L412 274L412 283L414 292L416 300L420 308L425 315L432 321L439 325L448 328L457 329L465 327L473 324L481 320L487 314L493 307L498 300L502 292L504 284L507 275L508 266L510 258L511 249L513 240L514 232L515 223L516 214L519 206L525 199L533 201L536 209L537 218L543 223L552 224L560 224L566 231L566 239L566 248L565 257L564 266L563 274L562 283L561 292L561 301L562 309L565 318L570 325L579 327L587 325L594 320L600 313L605 306L611 300L618 295L626 290L633 285L640 280L647 275L654 269L660 263L666 256L671 249L674 241L675 232L674 224L668 217L661 212L653 210L644 212L636 215L629 221L624 228L620 236L617 244L615 253L614 261L613 270L613 279L614 288L617 296L620 304L624 312L630 318L637 324L645 327L654 329L663 328L671 326L679 322L686 317L692 310L698 304L704 297L710 291L715 284L720 276L725 269L729 261L734 254L738 246L742 238L745 230L749 222L752 214L755 206L758 197L761 189L764 181L766 172L768 164L770 155L771 146L773 138L774 129L774 120L774 111L774 102L773 94L770 85L767 77L761 71L753 67L744 67L737 71L731 77L726 85L723 93L720 101L718 110L716 119L715 127L714 136L713 145L712 153L711 162L711 171L711 180L711 189L710 197L711 206L711 215L711 224L711 233L712 241L712 250L713 259L714 268L715 276L717 285L718 294L721 302L724 310L728 318L735 324L742 328L751 328L760 326L768 322L774 317L780 310L785 303L790 296L794 288L797 279L799 271L800 262L802 253L802 245L803 236L803 227L805 218L810 212L818 213L822 221L822 230L822 239L821 248L819 256L818 265L817 274L816 282L815 291L815 300L817 308L822 316L828 322L836 326L844 327L853 325L859 319L864 311L868 303L871 295L873 287L875 278L877 269L878 261L880 252L881 243L881 235L882 226L884 217L891 212L898 215L901 223L900 232L899 241L898 250L897 258L896 267L895 276L894 285L894 293L894 302L896 311L899 319L905 325L913 327L921 323L928 317L933 310L937 302L940 294L943 286L944 277L946 268L947 260L949 251L951 243L953 234L956 226L961 218L967 213L976 212L983 217L988 224L990 233L991 241L992 250L992 259L993 268L993 277L993 285L993 294L993 303L993 312L994 320L1000 327L1008 324L1011 316L1012 307L1012 298L1012 289L1012 281L1012 272L1012 263L1012 254L1013 246L1014 237L1016 228L1020 220L1026 214L1034 212L1043 214L1048 220L1051 229L1053 237L1054 246L1054 255L1054 264L1054 273L1054 281L1054 290L1054 299L1054 308L1055 317L1058 324L1066 326L1072 320L1073 311L1073 302L1073 294L1073 285L1073 276L1074 267L1074 258L1075 250L1076 241L1078 232L1080 224L1085 217L1093 212L1101 212L1108 218L1111 226L1113 235L1113 244L1113 253L1113 261L1113 270L1113 279L1112 288L1112 297L1113 305L1115 314L1119 321L1127 326L1135 327L1144 324L1151 319L1157 313L1162 306L1169 300L1176 295L1183 290L1190 285L1198 280L1205 275L1211 269L1218 263L1224 257L1228 249L1232 241L1233 232L1231 224L1226 217L1219 212L1210 210L1201 212L1193 215L1187 221L1181 228L1177 236L1174 244L1172 253L1171 261L1171 270L1171 279L1172 288L1174 296L1177 304L1182 312L1187 318L1194 324L1203 327L1211 328L1220 328L1229 326L1236 322L1243 317L1250 310L1255 304L1261 297L1267 291L1275 286L1283 284L1292 283L1301 284L1309 286L1317 290L1322 297L1327 305L1332 311L1338 317L1346 322L1354 325L1363 327L1371 328L1380 327L1389 326L1398 324L1406 322L1414 319L1423 316L1431 313"/></svg>
+      </div>
+
+      <div class="foot">
+        <p class="echo" aria-live="polite"><b id="ms"></b><span id="said"></span></p>
+        <p class="depth" aria-hidden="true"><b id="deep">2 m</b><span id="where">Scroll to go down</span></p>
+      </div>
+      <div class="bar">
+        <a href="#sea">Privacy</a><a href="#sea">Terms</a><a href="#sea">Marine licences</a>
+        <p class="made">Merelume is a fictional company. Distances are examples.</p>
+      </div>
+    </footer>
+  </div>
+
+  <a class="ems-back" href="../../../">← EMS Showcase</a>
+  <script src="main.js"></script>
+</body>
+</html>
