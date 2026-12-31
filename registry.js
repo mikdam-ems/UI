@@ -318,5 +318,16 @@ window.EMS_REGISTRY = [
     path: "sections/stats/01-uwar-energy/",
     accent: "#FFC43A",
     summary: "Arabic stats where the words are the charts: شمس, رياح and تخزين stretch across 24 hours and thicken with every megawatt, always adding up to 300."
+  },
+  {
+    id: "section-10",
+    kind: "section",
+    type: "Footer",
+    title: "Merelume",
+    industry: "Subsea telecoms",
+    tags: ["WebGL seabed", "Cable lettering", "Scroll to 2,300 m", "Light pulses", "Real fibre timing"],
+    path: "sections/footer/01-merelume-subsea/",
+    accent: "#FF5A1F",
+    summary: "A footer on the seabed: one orange cable spells the company name, scrolling sinks it from sunlit sand to darkness, and picking a port sends light down the line and back."
   }
 ];
