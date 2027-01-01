@@ -318,5 +318,16 @@ window.EMS_REGISTRY = [
     path: "sections/stats/01-uwar-energy/",
     accent: "#FFC43A",
     summary: "Arabic stats where the words are the charts: شمس, رياح and تخزين stretch across 24 hours and thicken with every megawatt, always adding up to 300."
+  },
+  {
+    id: "section-11",
+    kind: "section",
+    type: "Onboarding",
+    title: "Vanewell",
+    industry: "Digital wealth",
+    tags: ["Portfolio as a kite", "WebGL ripstop sail", "Live suitability rules", "Rope-physics tail", "Grab and fly"],
+    path: "sections/onboarding/01-vanewell-kite/",
+    accent: "#EC1561",
+    summary: "Opening an investment account by building a kite: four answers set its shape, string, wind and tail, and the coloured panels of the sail always match the portfolio."
   }
 ];
