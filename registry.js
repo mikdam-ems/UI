@@ -318,5 +318,16 @@ window.EMS_REGISTRY = [
     path: "sections/stats/01-uwar-energy/",
     accent: "#FFC43A",
     summary: "Arabic stats where the words are the charts: شمس, رياح and تخزين stretch across 24 hours and thicken with every megawatt, always adding up to 300."
+  },
+  {
+    id: "section-12",
+    kind: "section",
+    type: "CTA",
+    title: "Misraa مِصراع",
+    industry: "Home finance",
+    tags: ["Arabic RTL", "WebGL light", "Push-to-open gate", "Live instalment", "Najdi craft"],
+    path: "sections/cta/01-misraa-home-finance/",
+    accent: "#7FA0EA",
+    summary: "Arabic call to action set like a line of verse around a painted Najdi gate: push the door to raise the down payment, and sunlight spills over a shrinking monthly instalment."
   }
 ];

@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>مِصراع · أوّل الباب دفعة</title>
+  <meta name="description" content="دعوة لبدء التمويل السكني لعلامة خيالية: ادفع الباب فتزيد الدفعة الأولى ويقلّ القسط.">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mada:wght@400;500;700&family=Rakkas&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../shared/base.css">
+  <style>
+    /* One wall, one gate. The headline is set like a line of Arabic verse: two halves with a gap
+       between them, and the gap is the door. Wall text is ink, floor text is pale.
+       .gate is an empty box; the WebGL scene measures it and builds the door exactly there. */
+    :root {
+      --wall: #7FA0EA; --ink: #17124A; --floor: #2A2C5E; --pale: #F3F1FF; --sun: #FFD034; --red: #D8331F;
+      --pad: clamp(20px, 4.4vw, 84px);
+      --gh: min(50svh, 34vw); --gt: calc(69svh - var(--gh));
+      --display: "Rakkas", "Aref Ruqaa", "Amiri", serif;
+    }
+    body { background: var(--floor); color: var(--ink); font: 500 19px/1.55 "Mada", "Segoe UI", Tahoma, sans-serif; }
+    .scene { position: relative; min-height: max(100svh, 640px); overflow: hidden; isolation: isolate;
+      background: linear-gradient(var(--wall) 69svh, var(--floor) 69svh); }
+    #gl { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; max-width: none; }
+
+    .top { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: clamp(16px, 3.2svh, 34px) var(--pad) 0; }
+    .brand { display: inline-flex; align-items: center; gap: 12px; font: 400 34px/1 var(--display); text-decoration: none; }
+    .brand svg { width: 25px; height: 32px; }
+    .call { padding: 10px 0; text-underline-offset: 6px; text-decoration-thickness: 1.5px; }
+
+    .gate { position: absolute; left: 50%; top: var(--gt); height: var(--gh); aspect-ratio: 2.8 / 3.1; transform: translateX(-50%); touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+    .gate.held { cursor: grabbing; }
+    html:not(.js) .gate { background: repeating-linear-gradient(90deg, #7A3F22 0 11.9%, #43200f 12% 12.5%); border: 14px solid #fff; }
+    .hint { position: absolute; left: 50%; bottom: 15%; translate: -50% 0; display: flex; align-items: center; gap: 12px; padding: 7px 16px 8px; border-radius: 99px; background: var(--pale); font-weight: 700; font-size: 17px; line-height: 1.3; white-space: nowrap; pointer-events: none; transition: opacity .3s; }
+    .hint i { width: 9px; height: 9px; border: solid var(--red); border-width: 0 0 3px 3px; rotate: 45deg; animation: out 1.5s ease-in-out infinite; }
+    .hint i:first-child { rotate: 225deg; --d: 4px; } .hint i:last-child { --d: -4px; }
+    @keyframes out { 50% { transform: translate(var(--tx, -3px), 3px); } }
+    .used .hint, html:not(.js) .hint { opacity: 0; }
+
+    /* The two hemistichs */
+    .half { position: absolute; top: var(--gt); height: calc(var(--gh) * .84); width: calc(50vw - var(--gh) * .452 - var(--gh) * .1 - var(--pad) - 2.2vw); display: flex; flex-direction: column; justify-content: center; margin: 0; transition: opacity .35s; }
+    .sadr { right: var(--pad); } .ajz { left: var(--pad); }
+    h1 { margin: 0; font: inherit; }
+    .half .line { display: block; font: 400 clamp(40px, min(5.3vw, 10.4svh), 112px)/1.12 var(--display); }
+    .half .word { display: block; font: 400 clamp(90px, min(12.6vw, 25svh), 268px)/.98 var(--display); margin-top: -.06em; }
+    .half p { margin: clamp(8px, 2svh, 22px) 0 0; max-width: 25em; min-height: 3.1em; font-size: clamp(17px, 1.12vw, 21px); text-wrap: balance; }
+
+    /* Floor */
+    .sill { position: absolute; top: 69svh; bottom: 0; color: var(--pale); display: flex; flex-direction: column; justify-content: center; padding: 1.4svh 0 58px; width: calc(50vw - var(--gh) * .452 - var(--pad) - 6vw); transition: opacity .35s; }
+    .set { right: var(--pad); } .get { left: var(--pad); }
+    .sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(20px, 2.4vw, 44px); }
+    .row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+    .row output { font: 400 clamp(23px, 1.6vw, 31px)/1.2 var(--display); white-space: nowrap; }
+    input[type=range] { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; }
+    input[type=range]::-webkit-slider-runnable-track { height: 3px; background: var(--pale); }
+    input[type=range]::-moz-range-track { height: 3px; background: var(--pale); }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -12.5px; border: 0; border-radius: 50%; background: radial-gradient(circle at 50% 32%, #FFEFA8, var(--sun) 46%, #D99A00); }
+    input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: radial-gradient(circle at 50% 32%, #FFEFA8, var(--sun) 46%, #D99A00); }
+    .term { display: flex; align-items: center; gap: 8px 18px; border: 0; padding: 0; margin: 2px 0 0; flex-wrap: wrap; }
+    .term legend { float: right; padding: 0; margin-inline-end: 4px; }
+    .term label { position: relative; display: grid; place-items: center; min-width: 56px; min-height: 44px; cursor: pointer; font: 400 25px/1 var(--display); border-bottom: 3px solid transparent; }
+    .term input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
+    .term label:hover { border-color: rgba(243,241,255,.4); }
+    .term label:has(:checked) { border-color: var(--sun); color: var(--sun); }
+    .term label:has(:focus-visible), a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+    .top a:focus-visible, .half :focus-visible { outline-color: var(--ink); }
+
+    .pay { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .pay p { margin: 0; }
+    .sum { display: block; font: 400 clamp(52px, min(4.9vw, 9svh), 96px)/1 var(--display); white-space: nowrap; }
+    .sum small { font: 500 19px/1 "Mada", sans-serif; }
+    .btn { min-height: 60px; padding: 4px 34px 8px; border: 0; border-radius: 4px; background: var(--sun); color: var(--ink); font: 400 32px/1.3 var(--display); white-space: nowrap; transition: background .2s, transform .12s; }
+    .btn:hover { background: #FFE37E; } .btn:active { transform: translateY(2px); }
+    .get .more { margin: 10px 0 0; font-size: 17px; text-wrap: pretty; }
+    .fine { position: absolute; left: var(--pad); bottom: 18px; margin: 0; color: #C9CAEC; font-size: 15px; line-height: 1.4; }
+
+    /* After the knock */
+    .in { visibility: hidden; opacity: 0; }
+    .open .out { opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
+    .open.wide .in { visibility: visible; opacity: 1; transition: opacity .6s; }
+    .in:focus { outline: 0; }
+    .ask label { display: block; font-weight: 700; font-size: 20px; margin-bottom: 8px; }
+    .ask .field { display: flex; gap: 10px; }
+    .ask input { flex: 1; min-width: 0; height: 60px; padding: 0 18px; border: 2px solid var(--ink); border-radius: 4px; background: #fff; color: var(--ink); font: 500 23px/1 "Mada", sans-serif; direction: ltr; text-align: right; }
+    .ask input::placeholder { color: #6A6894; }
+    .ask .btn { background: var(--ink); color: var(--pale); } .ask .btn:hover { background: #2C2580; }
+    .ask .err { min-height: 1.6em; margin: 8px 0 0; font-weight: 700; color: #7A0E12; }
+    .ask .err.ok { color: var(--ink); }
+    .link { align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 6px; }
+    .recap { margin: 0; font-size: clamp(19px, 1.35vw, 25px); text-wrap: pretty; } .recap b { font: 400 1.35em/1 var(--display); color: var(--sun); }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+    @media (min-width: 901px) and (max-width: 1500px) {
+      body { font-size: 17px; }
+      .pay { gap: 14px; } .btn { padding-inline: 24px; font-size: 27px; min-height: 52px; } .sum small { font-size: 17px; }
+      .sill { padding-bottom: 50px; } input[type=range] { height: 36px; } .get .more { margin-top: 6px; font-size: 16px; }
+      .term { gap: 8px; flex-wrap: nowrap; } .term legend { white-space: nowrap; } .term label { min-width: 48px; }
+      .ask .field { flex-wrap: wrap; } .ask input { flex: 1 1 200px; height: 52px; }
+    }
+    @media (max-width: 900px) {
+      :root { --gh: min(78vw, 46svh, 430px); --gt: calc(112px + min(52vw, 300px)); --fl: calc(var(--gt) + var(--gh)); }
+      body { font-size: 17px; position: relative; }
+      .scene { display: flex; flex-direction: column; min-height: 0; padding-top: calc(var(--fl) + min(24vw, 130px)); background: linear-gradient(var(--wall) var(--fl), var(--floor) var(--fl)); }
+      #gl { inset: 0 0 auto; height: calc(var(--fl) + min(30vw, 160px)); -webkit-mask: linear-gradient(#000 88%, transparent); mask: linear-gradient(#000 88%, transparent); }
+      .brand { font-size: 29px; } .brand svg { width: 21px; height: 27px; }
+      /* stacked verse: first half to the right, second half to the left */
+      .half { top: 76px; height: auto; width: auto; display: block; }
+      .half .line { font-size: min(8.6vw, 54px); } .half .word { font-size: min(23vw, 140px); }
+      .sadr { right: var(--pad); } .ajz { left: var(--pad); top: calc(76px + min(13vw, 80px)); text-align: left; }
+      .half p { display: none; }
+      .sill { position: static; width: auto; padding: 0 var(--pad); display: block; }
+      .get { order: 1; } .set { order: 2; padding-top: 30px; } .ask, .recapbox { order: 3; } .fine { order: 4; }
+      .sliders { grid-template-columns: 1fr; gap: 6px; } .row output { font-size: 27px; }
+      .term { gap: 4px 10px; margin-top: 4px; } .term legend { float: none; }
+      .pay { flex-wrap: wrap; gap: 14px; } .btn { min-height: 58px; } .pay .btn { width: 100%; }
+      .get .more { margin-top: 14px; }
+      .fine { position: static; padding: 18px var(--pad) 66px; }
+      .ems-back { position: absolute; }
+      .hint { font-size: 15px; bottom: 10%; }
+      .welcome { left: var(--pad); text-align: center; } .welcome .word { font-size: min(21vw, 130px); }
+      .ask { position: static; display: none; text-align: right; margin: 22px var(--pad) 0; color: var(--pale); }
+      .open.wide .ask { display: block; } .open.wide .out { display: none; }
+      .ask .field { flex-wrap: wrap; } .ask input { flex: 1 1 100%; } .ask .btn { width: 100%; background: var(--sun); color: var(--ink); } .ask .btn:hover { background: #FFE37E; }
+      .ask .err { color: #FFC2B5; } .ask .err.ok { color: var(--sun); } .ask :focus-visible { outline-color: var(--sun) !important; }
+      .recapbox { padding-top: 20px; }
+      .in.recapbox { display: none; } .open.wide .recapbox { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <main class="scene" id="scene">
+    <canvas id="gl" aria-hidden="true"></canvas>
+
+    <header class="top">
+      <a class="brand" href="#scene">
+        <svg viewBox="0 0 25 32" aria-hidden="true"><path d="M0 0h11.5v32H0zM25 0H13.5v32H25z" fill="#17124A"/><path d="M0 5l11.5 7L0 19zM25 5l-11.5 7L25 19z" fill="#FFD034"/></svg>
+        مِصراع
+      </a>
+      <a class="call" href="tel:+966115550177">٠١١ ٥٥٥ ٠١٧٧</a>
+    </header>
+
+    <div class="gate" id="gate"><span class="hint" aria-hidden="true"><i></i>ادفع الباب<i></i></span></div>
+
+    <h1>
+      <span class="half sadr out"><span class="line">أوّلُ البيتِ</span> <span class="word">بابٌ</span>
+        <p>مِصراع يموّل بيتك بالمرابحة، من الدفعة الأولى حتى يصير المفتاح في يدك.</p></span>
+      <span class="half ajz out"><span class="line">وأوّلُ البابِ</span> <span class="word">دَفعة</span>
+        <p>ادفع الباب بيدك. كلما كبرت الدفعة الأولى اتّسع الباب، وصغر القسط.</p></span>
+    </h1>
+
+    <form class="sill set out" id="set">
+      <div class="sliders">
+        <div>
+          <div class="row"><label for="down">الدفعة الأولى</label><output id="o-down" for="down">٢٥٪</output></div>
+          <input type="range" id="down" min="10" max="60" value="25">
+        </div>
+        <div>
+          <div class="row"><label for="price">قيمة البيت</label><output id="o-price" for="price">١٬٢٠٠٬٠٠٠ ريال</output></div>
+          <input type="range" id="price" min="400000" max="4000000" step="50000" value="1200000">
+        </div>
+      </div>
+      <fieldset class="term">
+        <legend>مدة التمويل بالسنوات</legend>
+        <label><input type="radio" name="term" value="15" aria-label="١٥ سنة">١٥</label>
+        <label><input type="radio" name="term" value="20" aria-label="٢٠ سنة">٢٠</label>
+        <label><input type="radio" name="term" value="25" aria-label="٢٥ سنة" checked>٢٥</label>
+        <label><input type="radio" name="term" value="30" aria-label="٣٠ سنة">٣٠</label>
+      </fieldset>
+    </form>
+
+    <div class="sill get out">
+      <div class="pay">
+        <p>قسطك التقريبي<span class="sum"><span id="o-pay">٥٬٢٠٩</span> <small>ريال في الشهر</small></span></p>
+        <button class="btn" id="knock" type="button">دُقّ الباب</button>
+      </div>
+      <p class="more" id="o-more">تدفع الآن ٣٠٠٬٠٠٠ ريال، ونموّل ٩٠٠٬٠٠٠ ريال.</p>
+    </div>
+
+    <div class="half sadr welcome in" id="welcome" tabindex="-1">
+      <span class="line">الباب مفتوح</span><span class="word">حيّاك</span>
+    </div>
+    <form class="half ajz ask in" id="ask" novalidate>
+      <label for="tel">رقم جوالك، ويتصل بك المستشار اليوم</label>
+      <div class="field"><input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="05X XXX XXXX" aria-describedby="err"><button class="btn">اتصلوا بي</button></div>
+      <p class="err" id="err" role="status"></p>
+      <button class="link" type="button" id="back">ارجع وعدّل الأرقام</button>
+    </form>
+    <div class="sill set recapbox in"><p class="recap" id="recap"></p></div>
+
+    <p class="fine">حساب توضيحي بمعدل ربح ٤٫٩٪ سنويًا، وليس عرض تمويل. مِصراع علامة خيالية.</p>
+    <p class="sr" role="status" id="live"></p>
+  </main>
+
+  <a class="ems-back" href="../../../">← EMS Showcase</a>
+  <script src="art.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
